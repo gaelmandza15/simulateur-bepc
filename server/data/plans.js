@@ -73,7 +73,7 @@ export const PLANS = {
     tier: 2,
     // Mise en avant commerciale
     featured: true,
-    badge: 'Recommandé — Meilleur rapport qualité/prix',
+    badge: 'Recommandé · Meilleur rapport qualité/prix',
     compareAtPrice: 6000,
     saving: 1000,
     perMonth: 1667,

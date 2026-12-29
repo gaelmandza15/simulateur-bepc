@@ -770,8 +770,9 @@ a.btn { text-decoration: none; }
 .plan-ribbon {
   position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
   background: linear-gradient(90deg, #1F5AE0, #15A4C2);
-  color: #fff; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.02em;
-  padding: 6px 12px; border-radius: 999px; white-space: nowrap;
+  color: #fff; font-size: 0.64rem; font-weight: 800; letter-spacing: 0.01em;
+  padding: 6px 11px; border-radius: 999px; white-space: nowrap; max-width: calc(100% - 16px);
+  overflow: hidden; text-overflow: ellipsis;
   box-shadow: 0 4px 12px rgba(31, 90, 224, 0.35);
 }
 .plan-card.featured .plan-head h3 { color: var(--blue); font-size: 1.08rem; }
