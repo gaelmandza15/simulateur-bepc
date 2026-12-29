@@ -28,6 +28,17 @@ const config = {
   // Supabase (base de données + authentification).
   supabaseUrl: process.env.SUPABASE_URL || '',
   supabasePublishableKey: process.env.SUPABASE_PUBLISHABLE_KEY || '',
+  // Clé service_role (secret) : utilisée uniquement par le webhook pour
+  // activer un abonnement sans jeton utilisateur. Optionnelle.
+  supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || '',
+  // SasPay (paiements mobile money / carte).
+  saspay: {
+    apiKey: process.env.SASPAY_API_KEY || '',
+    baseUrl: process.env.SASPAY_API_BASE || 'https://api.saspay.me/api/v1',
+    webhookSecret: process.env.SASPAY_WEBHOOK_SECRET || '',
+  },
+  // URL publique de l'app (utilisée comme return_url après paiement).
+  appUrl: (process.env.APP_URL || '').replace(/\/$/, ''),
 };
 
 export default config;

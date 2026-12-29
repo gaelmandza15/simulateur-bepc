@@ -128,6 +128,8 @@
         <div class="info-pill"><strong id="meta-pass">10 / 20</strong><span>Seuil d'admission</span></div>
       </div>
 
+      <div id="home-plan-bar" class="home-plan-bar"></div>
+
       <button id="btn-start-sim" class="btn btn-primary">
         Lancer la simulation BEPC
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
@@ -209,7 +211,18 @@
       <button id="btn-quit-exam" class="btn btn-ghost" style="margin-top:10px;">Quitter l'épreuve et sauvegarder</button>
     </section>
 
-    <!-- VIEW 5: RÉSULTATS ET DIAGNOSTIC IA -->
+    <!-- VIEW 5: OFFRES / ABONNEMENT -->
+    <section id="view-billing" class="view">
+      <div class="hub-header">
+        <h2>Formules & abonnement</h2>
+        <p>Choisis l'offre adaptée à tes révisions BEPC.</p>
+      </div>
+      <div id="billing-status" class="billing-status"></div>
+      <div id="plans-list" class="plans-list"></div>
+      <button id="btn-billing-back" class="btn btn-ghost" style="margin-top:16px;">Retour à l'accueil</button>
+    </section>
+
+    <!-- VIEW 6: RÉSULTATS ET DIAGNOSTIC IA -->
     <section id="view-results" class="view">
       <div class="verdict-card">
         <div class="gauge-wrap">
@@ -249,6 +262,12 @@
       </h3>
       <div id="res-plan-list" class="diag-list"></div>
 
+      <h3 class="section-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#108A55" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Corrections détaillées des exercices échoués
+      </h3>
+      <div id="res-corrections" class="diag-list"></div>
+
       <div class="footer-spacer"></div>
       <button id="btn-restart" class="btn btn-navy">Lancer une nouvelle simulation</button>
     </section>
@@ -263,5 +282,6 @@
   <script src="/js/auth.js"></script>
   <script src="/js/exam.js"></script>
   <script src="/js/results.js"></script>
+  <script src="/js/billing.js"></script>
 </body>
 </html>

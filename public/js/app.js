@@ -5,6 +5,7 @@ window.App = (() => {
     meta: null,
     subjects: [],
     simulation: null, // { id, type, subject_key }
+    billing: null,    // { plan, tier, quota, expires_at }
   };
 
   const ICONS = {
@@ -17,7 +18,7 @@ window.App = (() => {
     edhc: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
   };
 
-  const views = ['auth', 'home', 'hub', 'loading', 'exam', 'results'].reduce((acc, k) => {
+  const views = ['auth', 'home', 'hub', 'loading', 'exam', 'billing', 'results'].reduce((acc, k) => {
     acc[k] = document.getElementById('view-' + k);
     return acc;
   }, {});
@@ -98,6 +99,7 @@ window.App = (() => {
     document.getElementById('btn-logout').style.display = 'inline-flex';
     renderHome();
     showView('home');
+    loadBilling();
   }
 
   async function renderHome() {
@@ -106,6 +108,52 @@ window.App = (() => {
     document.getElementById('home-avatar').textContent = initials(u.full_name);
     renderPracticeList();
     await renderHistory();
+  }
+
+  async function loadBilling() {
+    try {
+      const data = await API.get('/billing/status');
+      state.billing = data;
+      renderPlanBar();
+      if (Billing && Billing.render) Billing.render();
+    } catch {
+      /* abonnement indisponible : on continue sans */
+    }
+  }
+
+  function planLabel() {
+    const b = state.billing;
+    if (!b) return '';
+    const names = {
+      decouverte: 'Découverte',
+      essentiel: 'Essentiel',
+      reussite: 'Réussite',
+      pass_trimestre: 'Pass Trimestre',
+    };
+    return names[b.plan] || b.plan;
+  }
+
+  function renderPlanBar() {
+    const bar = document.getElementById('home-plan-bar');
+    if (!bar) return;
+    const b = state.billing;
+    if (!b) {
+      bar.innerHTML = '';
+      return;
+    }
+    const exp = b.expires_at
+      ? ` — jusqu'au ${new Date(b.expires_at).toLocaleDateString('fr-FR')}`
+      : '';
+    bar.innerHTML = `
+      <div class="plan-badge">Formule <strong>${planLabel()}</strong>${exp}</div>
+      <button id="btn-upgrade" class="btn btn-outline btn-sm">Gérer mon abonnement</button>`;
+    bar.querySelector('#btn-upgrade').addEventListener('click', () => goBilling());
+  }
+
+  function goBilling(message) {
+    if (message) App.toast(message, 'error');
+    if (Billing && Billing.render) Billing.render();
+    showView('billing');
   }
 
   function renderPracticeList() {
@@ -179,6 +227,7 @@ window.App = (() => {
       await loadHub();
       showView('hub');
     } catch (err) {
+      if (err.status === 402) return goBilling(err.message);
       handleApiError(err);
     }
   }
@@ -196,6 +245,7 @@ window.App = (() => {
         throw new Error('Épreuve introuvable.');
       }
     } catch (err) {
+      if (err.status === 402) return goBilling(err.message);
       handleApiError(err);
     }
   }
@@ -276,6 +326,7 @@ window.App = (() => {
     document.getElementById('btn-abandon').addEventListener('click', backHome);
     document.getElementById('btn-restart').addEventListener('click', backHome);
     document.getElementById('btn-logout').addEventListener('click', () => logout(false));
+    document.getElementById('btn-billing-back').addEventListener('click', backHome);
 
     init();
   });
@@ -293,5 +344,8 @@ window.App = (() => {
     finishAll,
     loadHub,
     backHome,
+    goBilling,
+    loadBilling,
+    planLabel,
   };
 })();

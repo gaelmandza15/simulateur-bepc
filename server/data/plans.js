@@ -1,0 +1,107 @@
+// Offres d'abonnement du Simulateur BEPC (définies par le fondateur).
+// Les quotas sont des limites de *simulations terminées* sur une fenêtre glissante.
+
+export const PLANS = {
+  decouverte: {
+    id: 'decouverte',
+    name: 'Découverte',
+    tagline: 'Pour tester l’outil avant de s’abonner',
+    price: 0,
+    currency: 'XOF',
+    interval: 'month',
+    months: 0,
+    tier: 0,
+    fullPerMonth: 1,        // 1 simulation complète terminée / mois
+    subjectPerMonth: 1,     // 1 épreuve isolée terminée…
+    subjectWindowDays: 7,   // …par semaine
+    features: [
+      '1 simulation complète par mois (ou 1 matière par semaine)',
+      'Note sur 20 et verdict d’admission',
+      'Relevé de notes par matière',
+      'Aperçu restreint : 1 point faible, sans correction détaillée',
+    ],
+  },
+  essentiel: {
+    id: 'essentiel',
+    name: 'Essentiel',
+    tagline: 'Pour un élève qui révise chaque week-end',
+    price: 1000,
+    currency: 'XOF',
+    interval: 'month',
+    months: 1,
+    tier: 1,
+    fullPerMonth: 4,
+    subjectPerMonth: 5,
+    subjectWindowDays: 30,
+    features: [
+      '4 simulations complètes par mois + 5 épreuves isolées',
+      'Tout le contenu de l’offre Découverte',
+      'Bilan complet des points forts / points faibles',
+      'Corrections détaillées des exercices échoués',
+      'Recommandations des chapitres à revoir',
+    ],
+  },
+  reussite: {
+    id: 'reussite',
+    name: 'Réussite',
+    tagline: 'Illimitée — pour les candidats en dernière ligne droite',
+    price: 2000,
+    currency: 'XOF',
+    interval: 'month',
+    months: 1,
+    tier: 2,
+    fullPerMonth: Infinity,
+    subjectPerMonth: Infinity,
+    subjectWindowDays: 30,
+    features: [
+      'Simulations complètes et par matière illimitées',
+      'Tout le contenu de l’offre Essentiel',
+      'Génération IA à l’infini de nouveaux sujets',
+      'Plan de révision personnalisé priorisé par coefficient',
+      'Historique et courbe d’évolution des notes',
+      'Mode chronométré conditions réelles d’examen',
+    ],
+  },
+  pass_trimestre: {
+    id: 'pass_trimestre',
+    name: 'Pass Trimestre BEPC',
+    tagline: 'L’offre Réussite pendant 3 mois (avril → juin)',
+    price: 5000,
+    currency: 'XOF',
+    interval: 'quarter',
+    months: 3,
+    tier: 2,
+    fullPerMonth: Infinity,
+    subjectPerMonth: Infinity,
+    subjectWindowDays: 30,
+    features: [
+      'Équivalent de l’offre Réussite pendant 3 mois',
+      'Idéal pour les parents : un seul paiement',
+      'Couvre toute la période des révisions',
+    ],
+  },
+};
+
+export function getPlan(id) {
+  return PLANS[id] || null;
+}
+
+// Liste publique (sans champs internes) pour l'API /api/billing/plans.
+export function publicPlans() {
+  return Object.values(PLANS).map((p) => ({
+    id: p.id,
+    name: p.name,
+    tagline: p.tagline,
+    price: p.price,
+    currency: p.currency,
+    interval: p.interval,
+    tier: p.tier,
+    features: p.features,
+  }));
+}
+
+export function addMonths(date, months) {
+  const d = new Date(date);
+  d.setMonth(d.getMonth() + months);
+  return d;
+}

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#162C4E" />
+  <title>Paiement — Simulateur BEPC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css" />
+  <style>
+    body { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+    .pay-box { text-align: center; padding: 32px 24px; max-width: 420px; width: 100%; }
+    .pay-spinner { width: 52px; height: 52px; border: 4px solid #E2E8F0; border-top-color: #1F5AE0; border-radius: 50%; margin: 0 auto 20px; animation: spin 0.9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .pay-icon { font-size: 56px; margin-bottom: 8px; }
+    .pay-title { font-family: 'Montserrat', sans-serif; font-size: 22px; font-weight: 800; color: #162C4E; margin: 8px 0; }
+    .pay-sub { color: #5b6b83; font-size: 15px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="pay-box">
+    <div id="pay-state">
+      <div class="pay-spinner"></div>
+      <div class="pay-title">Vérification du paiement…</div>
+      <div class="pay-sub">Un instant, nous confirmons ta transaction auprès de SasPay.</div>
+    </div>
+  </div>
+
+  <script src="/vendor/supabase.js"></script>
+  <script src="/api/config.js"></script>
+  <script src="/js/api.js"></script>
+  <script>
+    (async function () {
+      const state = document.getElementById('pay-state');
+      const params = new URLSearchParams(window.location.search);
+      const paymentId = params.get('payment');
+
+      function show(success, title, sub) {
+        state.innerHTML = `
+          <div class="pay-icon">${success ? '✅' : '❌'}</div>
+          <div class="pay-title">${title}</div>
+          <div class="pay-sub">${sub}</div>
+          <a class="btn btn-primary btn-block" style="margin-top:20px;" href="/">Retour à l'application</a>`;
+      }
+
+      if (!paymentId) {
+        show(false, 'Paiement introuvable', 'Aucune référence de paiement n\'a été trouvée dans le lien.');
+        return;
+      }
+
+      // Polling jusqu'à ~75 s (le paiement mobile money peut prendre du temps).
+      const deadline = Date.now() + 75000;
+      while (Date.now() < deadline) {
+        try {
+          const res = await API.get(`/billing/session-status?payment=${paymentId}`);
+          if (res.status === 'success') {
+            show(true, 'Paiement confirmé 🎉', 'Ton abonnement est actif. Tu peux maintenant lancer tes simulations.');
+            return;
+          }
+        } catch (e) {
+          // session invalide (non connecté) : on redirige vers l'accueil pour reconnexion
+          if (e.status === 401) {
+            window.location.href = '/';
+            return;
+          }
+        }
+        await new Promise((r) => setTimeout(r, 4000));
+      }
+
+      show(false, 'Paiement non confirmé', 'Nous n\'avons pas encore reçu la confirmation. Si tu as été débité, ton abonnement s\'activera automatiquement à ta prochaine connexion.');
+    })();
+  </script>
+</body>
+</html>

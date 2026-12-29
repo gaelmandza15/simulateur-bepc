@@ -5,6 +5,7 @@ import config from './config.js';
 import authRoutes from './routes/auth.routes.js';
 import simulationsRoutes from './routes/simulations.routes.js';
 import examsRoutes from './routes/exams.routes.js';
+import billingRoutes from './routes/billing.routes.js';
 import { getSubjectPublic } from './data/program.js';
 import { aiAvailable } from './services/ai.js';
 
@@ -17,6 +18,15 @@ export function createApp() {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', true);
+  // Le webhook SasPay a besoin du corps brut (pour la signature HMAC).
+  app.use('/api/billing/webhook', express.raw({ type: '*/*' }));
+  app.use((req, res, next) => {
+    if (req.body && Buffer.isBuffer(req.body)) {
+      req.bodyRaw = req.body.toString('utf8');
+      req.body = {};
+    }
+    next();
+  });
   app.use(express.json({ limit: '1mb' }));
 
   // --- Limiteur de débit simple (en mémoire) pour les routes d'auth ---
@@ -42,6 +52,7 @@ export function createApp() {
   app.use('/api/auth', rateLimit(30, 10 * 60 * 1000), authRoutes);
   app.use('/api/simulations', simulationsRoutes);
   app.use('/api/exams', examsRoutes);
+  app.use('/api/billing', billingRoutes);
 
   // Configuration publique Supabase pour le frontend (URL + clé publishable,
   // qui sont par nature publiques). Générée en JS pour être chargée avant api.js.

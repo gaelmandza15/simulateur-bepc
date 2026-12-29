@@ -9,6 +9,14 @@ import {
   computeResult,
   areAllExamsCompleted,
 } from '../services/simulation.js';
+import {
+  getSubscription,
+  resolvePlan,
+  getUsage,
+  quotaInfo,
+  canStart,
+  gateResult,
+} from '../services/billing.js';
 
 const router = Router();
 router.use(requireAuth);
@@ -22,7 +30,8 @@ router.get('/', async (req, res, next) => {
   }
 });
 
-// Démarre une nouvelle simulation (complète ou sur une matière).
+// Démarre une nouvelle simulation (complète ou sur une matière),
+// en respectant le quota de l'offre de l'utilisateur.
 router.post('/', async (req, res, next) => {
   try {
     const type = req.body?.type === 'subject' ? 'subject' : 'full';
@@ -33,6 +42,19 @@ router.post('/', async (req, res, next) => {
       if (!getSubject(subjectKey)) {
         return res.status(400).json({ error: 'Matière invalide.' });
       }
+    }
+
+    const subscription = await getSubscription(req.supabase, req.user.id);
+    const { plan } = resolvePlan(subscription);
+    const usage = await getUsage(req.supabase, plan);
+    const quota = quotaInfo(plan, usage);
+
+    if (!canStart(quota, type)) {
+      return res.status(402).json({
+        error: 'Tu as atteint la limite de ton offre. Passe à une formule supérieure pour continuer.',
+        code: 'quota_exceeded',
+        quota,
+      });
     }
 
     const id = await createSimulation(req.supabase, req.user.id, type, subjectKey);
@@ -64,7 +86,9 @@ router.get('/:id', async (req, res, next) => {
       };
     });
 
-    const result = sim.result_json ? JSON.parse(sim.result_json) : null;
+    const subscription = await getSubscription(req.supabase, req.user.id);
+    const { plan } = resolvePlan(subscription);
+    const result = sim.result_json ? gateResult(JSON.parse(sim.result_json), plan) : null;
     res.json({ simulation: sim, exams, result });
   } catch (err) {
     next(err);
@@ -87,7 +111,9 @@ router.get('/:id/result', async (req, res, next) => {
     }
 
     const result = await computeResult(req.supabase, sim.id);
-    res.json({ result });
+    const subscription = await getSubscription(req.supabase, req.user.id);
+    const { plan } = resolvePlan(subscription);
+    res.json({ result: gateResult(result, plan) });
   } catch (err) {
     next(err);
   }

@@ -39,7 +39,8 @@ window.Results = (() => {
 
     renderGrades(result.subjects);
     renderStrengthsWeaknesses(result.analysis);
-    renderPlan(result.analysis);
+    renderPlan(result);
+    renderCorrections(result);
 
     App.showView('results');
   }
@@ -107,9 +108,32 @@ window.Results = (() => {
     }
   }
 
-  function renderPlan(analysis) {
+  function upsell(text) {
+    return `
+      <div class="diag-item upsell">
+        <span class="diag-tag">Offre supérieure</span>
+        <h4>Débloque cette analyse</h4>
+        <p>${text}</p>
+        <button class="btn btn-primary btn-block" id="btn-upsell">Voir les formules</button>
+      </div>`;
+  }
+
+  function bindUpsell(container) {
+    const b = container.querySelector('#btn-upsell');
+    if (b) b.addEventListener('click', () => App.goBilling());
+  }
+
+  function renderPlan(result) {
     const planList = document.getElementById('res-plan-list');
     planList.innerHTML = '';
+    const analysis = result.analysis || {};
+
+    if (result.locked?.plan) {
+      planList.innerHTML = upsell('Le plan de révision personnalisé et priorisé par coefficient est réservé aux formules payantes.');
+      bindUpsell(planList);
+      return;
+    }
+
     const plan = analysis.plan || [];
 
     if (plan.length === 0) {
@@ -129,6 +153,39 @@ window.Results = (() => {
           <h4>Travailler : ${esc(act.topic)}</h4>
           <p><strong>Pourquoi :</strong> ${esc(act.why)}</p>
           <p style="margin-top:6px;"><strong>Correction ciblée :</strong> ${esc(act.remediation)}</p>
+        </div>`;
+    });
+  }
+
+  function renderCorrections(result) {
+    const list = document.getElementById('res-corrections');
+    list.innerHTML = '';
+
+    if (result.locked?.corrections) {
+      list.innerHTML = upsell('Les corrections détaillées de chaque exercice échoué sont réservées aux formules payantes.');
+      bindUpsell(list);
+      return;
+    }
+
+    const corrections = result.corrections || [];
+    if (corrections.length === 0) {
+      list.innerHTML = `
+        <div class="diag-item strength">
+          <span class="diag-tag">Aucun échec</span>
+          <h4>Rien à corriger</h4>
+          <p>Tu as réussi l'ensemble des exercices de cette simulation. Continue sur cette lancée !</p>
+        </div>`;
+      return;
+    }
+
+    corrections.forEach((c) => {
+      list.innerHTML += `
+        <div class="diag-item correction">
+          <span class="diag-tag">${esc(c.subject)} — Coeff. ${esc(c.coeff)}</span>
+          <h4>${esc(c.topic)}</h4>
+          <p class="corr-q"><strong>Exercice :</strong> ${esc(c.question)}</p>
+          <p class="corr-a"><strong>Ta réponse :</strong> ${esc(c.answer)}</p>
+          <p class="corr-f"><strong>Correction :</strong> ${esc(c.feedback)}</p>
         </div>`;
     });
   }

@@ -52,12 +52,23 @@ function buildSubjectResults(exams) {
   return exams.map((exam) => {
     const subject = getSubject(exam.subject_key);
     const questions = exam.questions_json ? JSON.parse(exam.questions_json) : [];
+    const answers = exam.answers_json ? JSON.parse(exam.answers_json) : [];
     const grading = exam.grading_json ? JSON.parse(exam.grading_json) : [];
     const details = grading.map((g) => {
       const q = questions[g.index] || {};
+      const studentAnswer = answers[g.index];
+      const answerText =
+        q.type === 'open'
+          ? String(studentAnswer ?? '')
+          : studentAnswer === null || studentAnswer === undefined
+            ? '—'
+            : (q.options && q.options[studentAnswer]) || `Choix ${studentAnswer}`;
       return {
         topic: q.topic || subject?.name || 'Chapitre',
         correct: !!g.correct,
+        question: q.question || '',
+        type: q.type || 'mcq',
+        answer: answerText,
         explanation: g.feedback || q.explanation || '',
       };
     });
@@ -86,6 +97,23 @@ export async function computeResult(supabase, simId) {
   const global = computeGlobal(subjectResults);
   const analysis = await buildAnalysis(subjectResults);
 
+  // Corrections détaillées des exercices échoués (affichées aux offres payantes).
+  const corrections = [];
+  for (const r of subjectResults) {
+    for (const d of r.details) {
+      if (!d.correct) {
+        corrections.push({
+          subject: r.name,
+          coeff: r.coeff,
+          topic: d.topic,
+          question: d.question,
+          answer: d.answer,
+          feedback: d.explanation,
+        });
+      }
+    }
+  }
+
   const result = {
     id: sim.id,
     type: sim.type,
@@ -103,6 +131,7 @@ export async function computeResult(supabase, simId) {
       maxPoints: r.coeff * 20,
     })),
     analysis,
+    corrections,
   };
 
   const { error } = await supabase
