@@ -20,7 +20,7 @@ function modelName() {
   return config.ai.model || DEFAULT_MODELS[config.ai.provider] || DEFAULT_MODELS.openai;
 }
 
-async function fetchWithTimeout(url, options, timeoutMs = 90000) {
+async function fetchWithTimeout(url, options, timeoutMs = config.ai.timeoutMs) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {

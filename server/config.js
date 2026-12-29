@@ -19,12 +19,12 @@ const config = {
     apiKey: process.env.AI_API_KEY || '',
     baseUrl: process.env.AI_BASE_URL || '',
     model: process.env.AI_MODEL || '',
+    // Délai max d'un appel IA. Doit rester sous la limite de la fonction
+    // serverless Vercel (60 s) pour laisser le temps au repli (banque/heuristique).
+    timeoutMs: int(process.env.AI_TIMEOUT_MS, 45000),
   },
   questionsPerSubject: int(process.env.QUESTIONS_PER_SUBJECT, 5),
   passMark: float(process.env.PASS_MARK, 10),
-  // Dossier où est stockée la base SQLite. En production, pointer vers un
-  // volume persistant (ex. DATA_DIR=/data sur Railway/Render).
-  dataDir: process.env.DATA_DIR || '',
   // Supabase (base de données + authentification).
   supabaseUrl: process.env.SUPABASE_URL || '',
   supabasePublishableKey: process.env.SUPABASE_PUBLISHABLE_KEY || '',
