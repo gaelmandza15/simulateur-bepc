@@ -64,6 +64,8 @@ window.App = (() => {
       /* déconnexion locale quand même */
     }
     state.user = null;
+    state.billing = null;
+    renderPlanBar();
     document.getElementById('btn-logout').style.display = 'none';
     if (expired) toast('Session expirée, reconnecte-toi.', 'error');
     showView('auth');
@@ -108,6 +110,7 @@ window.App = (() => {
     document.getElementById('home-avatar').textContent = initials(u.full_name);
     renderPracticeList();
     await renderHistory();
+    if (!state.billing) renderPlanBar();
   }
 
   async function loadBilling() {
@@ -138,7 +141,7 @@ window.App = (() => {
     if (!bar) return;
     const b = state.billing;
     if (!b) {
-      bar.innerHTML = '';
+      bar.innerHTML = '<div class="plan-badge">Formule : chargement…</div>';
       return;
     }
     const exp = b.expires_at
@@ -298,7 +301,7 @@ window.App = (() => {
           <div class="subject-icon">${icon(exam.subject_key)}</div>
           <div class="subject-info">
             <h3>${exam.subject_name}</h3>
-            <span>Coefficient ${exam.coeff} — ${exam.questions_count || '?'} exercices IA</span>
+            <span>Coefficient ${exam.coeff}${exam.questions_count ? ` — ${exam.questions_count} exercices IA` : ''}</span>
           </div>
         </div>
         <div class="subject-status">
