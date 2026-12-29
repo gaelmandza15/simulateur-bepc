@@ -49,10 +49,11 @@ router.post('/', async (req, res, next) => {
     const usage = await getUsage(req.supabase, plan);
     const quota = quotaInfo(plan, usage);
 
-    if (!canStart(quota, type)) {
+    const gate = canStart(quota, type);
+    if (!gate.ok) {
       return res.status(402).json({
-        error: 'Tu as atteint la limite de ton offre. Passe à une formule supérieure pour continuer.',
-        code: 'quota_exceeded',
+        error: gate.message,
+        code: gate.code === 'quota' ? 'quota_exceeded' : 'simulation_in_progress',
         quota,
       });
     }

@@ -220,6 +220,21 @@ window.App = (() => {
   }
 
   async function startFullSimulation() {
+    // Si une simulation complète est déjà en cours, on la reprend au lieu d'en
+    // créer une nouvelle (évite de saturer le quota par des doublons).
+    try {
+      const { simulations } = await API.get('/simulations');
+      const existing = simulations.find((s) => s.type === 'full' && s.status !== 'completed');
+      if (existing) {
+        state.simulation = { id: existing.id, type: 'full' };
+        await loadHub();
+        showView('hub');
+        return;
+      }
+    } catch {
+      /* on continue sur la création */
+    }
+
     toast('Création de la session…');
     try {
       const sim = await API.post('/simulations', { type: 'full' });

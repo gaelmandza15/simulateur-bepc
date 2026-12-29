@@ -41,33 +41,37 @@ export function resolvePlan(subscription) {
   return { plan: active ? plan : PLANS.decouverte, subscription, active };
 }
 
-// Comptage des simulations démarrées sur les fenêtres glissantes du plan.
-// On compte par date de création (et non de fin) : démarrer une simulation
-// réserve un créneau, ce qui empêche de contourner le quota en laissant des
-// simulations inachevées, tout en permettant de reprendre celles en cours.
+// Comptage de l'usage :
+// - quota mensuel/hebdo : simulations *terminées* sur la fenêtre glissante ;
+// - garde-fou anti-spam : nombre de simulations *en cours* (non terminées).
+// Une simulation abandonnée ne consomme donc pas de quota, mais on limite le
+// nombre de sessions ouvertes en parallèle.
 export async function getUsage(supabase, plan) {
   const now = new Date();
   const fullWindow = new Date(now.getTime() - 30 * DAY_MS).toISOString();
   const subjWindow = new Date(now.getTime() - (plan.subjectWindowDays ?? 30) * DAY_MS).toISOString();
 
-  const [full, subj] = await Promise.all([
-    supabase
-      .from('simulations')
-      .select('id', { count: 'exact', head: true })
-      .eq('type', 'full')
-      .gte('created_at', fullWindow),
-    supabase
-      .from('simulations')
-      .select('id', { count: 'exact', head: true })
-      .eq('type', 'subject')
-      .gte('created_at', subjWindow),
+  const [fullDone, subjDone, fullActive, subjActive] = await Promise.all([
+    supabase.from('simulations').select('id', { count: 'exact', head: true })
+      .eq('type', 'full').eq('status', 'completed').gte('completed_at', fullWindow),
+    supabase.from('simulations').select('id', { count: 'exact', head: true })
+      .eq('type', 'subject').eq('status', 'completed').gte('completed_at', subjWindow),
+    supabase.from('simulations').select('id', { count: 'exact', head: true })
+      .eq('type', 'full').eq('status', 'in_progress'),
+    supabase.from('simulations').select('id', { count: 'exact', head: true })
+      .eq('type', 'subject').eq('status', 'in_progress'),
   ]);
 
   return {
-    fullCount: full.count ?? 0,
-    subjectCount: subj.count ?? 0,
+    fullCompleted: fullDone.count ?? 0,
+    subjectCompleted: subjDone.count ?? 0,
+    fullInProgress: fullActive.count ?? 0,
+    subjectInProgress: subjActive.count ?? 0,
   };
 }
+
+const FULL_IN_PROGRESS_CAP = 1;
+const SUBJECT_IN_PROGRESS_CAP = 3;
 
 export function quotaInfo(plan, usage) {
   const fullLimit = plan.fullPerMonth ?? Infinity;
@@ -76,21 +80,39 @@ export function quotaInfo(plan, usage) {
     plan: plan.id,
     tier: plan.tier,
     full: {
-      used: usage.fullCount,
+      used: usage.fullCompleted,
       limit: Number.isFinite(fullLimit) ? fullLimit : null,
-      remaining: Number.isFinite(fullLimit) ? Math.max(0, fullLimit - usage.fullCount) : Infinity,
+      remaining: Number.isFinite(fullLimit) ? Math.max(0, fullLimit - usage.fullCompleted) : Infinity,
+      inProgress: usage.fullInProgress,
+      inProgressCap: FULL_IN_PROGRESS_CAP,
     },
     subject: {
-      used: usage.subjectCount,
+      used: usage.subjectCompleted,
       limit: Number.isFinite(subjLimit) ? subjLimit : null,
-      remaining: Number.isFinite(subjLimit) ? Math.max(0, subjLimit - usage.subjectCount) : Infinity,
+      remaining: Number.isFinite(subjLimit) ? Math.max(0, subjLimit - usage.subjectCompleted) : Infinity,
+      inProgress: usage.subjectInProgress,
+      inProgressCap: SUBJECT_IN_PROGRESS_CAP,
     },
   };
 }
 
 export function canStart(quota, type) {
-  if (type === 'subject') return quota.subject.remaining > 0;
-  return quota.full.remaining > 0;
+  if (type === 'subject') {
+    if (quota.subject.remaining <= 0) {
+      return { ok: false, code: 'quota', message: 'Tu as atteint la limite de ton offre. Passe à une formule supérieure pour continuer.' };
+    }
+    if (quota.subject.inProgress >= quota.subject.inProgressCap) {
+      return { ok: false, code: 'in_progress', message: 'Tu as déjà des épreuves isolées en cours. Termine-les avant d\'en commencer de nouvelles.' };
+    }
+    return { ok: true };
+  }
+  if (quota.full.remaining <= 0) {
+    return { ok: false, code: 'quota', message: 'Tu as atteint la limite de ton offre. Passe à une formule supérieure pour continuer.' };
+  }
+  if (quota.full.inProgress >= quota.full.inProgressCap) {
+    return { ok: false, code: 'in_progress', message: 'Tu as déjà une simulation BEPC complète en cours. Termine-la ou reprends-la avant d\'en lancer une autre.' };
+  }
+  return { ok: true };
 }
 
 // Active (ou prolonge) un abonnement pour un utilisateur.
