@@ -716,6 +716,7 @@ h1, h2, h3 { font-family: 'Montserrat', sans-serif; color: var(--navy); }
 }
 
 /* --- Abonnement / plans --- */
+a.btn { text-decoration: none; }
 .btn-block { width: 100%; }
 .btn-sm { padding: 8px 14px; font-size: 0.78rem; }
 
