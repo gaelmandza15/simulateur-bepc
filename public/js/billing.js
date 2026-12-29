@@ -1,9 +1,9 @@
 // Vue des offres / abonnement : affiche les formules, gère le checkout SasPay.
 window.Billing = (() => {
   let plans = [];
-  let status = null;
-
   const PRICE_FMT = new Intl.NumberFormat('fr-FR');
+
+  const INTERVAL_LABEL = { month: 'mois', quarter: '3 mois' };
 
   async function fetchPlans() {
     try {
@@ -32,12 +32,26 @@ window.Billing = (() => {
     const q = b.quota;
     const fullTxt = q.full.limit === null ? 'illimitées' : `${q.full.remaining} / ${q.full.limit}`;
     const subjTxt = q.subject.limit === null ? 'illimitées' : `${q.subject.remaining} / ${q.subject.limit}`;
+
+    let promo = '';
+    if (b.plan !== 'pass_trimestre') {
+      promo = `
+        <div class="promo-banner">
+          <span class="promo-emoji">🎯</span>
+          <div>
+            <strong>Objectif BEPC : le Pass Trimestre à 5 000 FCFA</strong>
+            <span>3 mois d'accès illimité au lieu de 6 000 FCFA — tu économises 1 000 FCFA (soit 1 667 FCFA/mois).</span>
+          </div>
+        </div>`;
+    }
+
     el.innerHTML = `
       <div class="billing-current">
         <span class="bc-plan">Formule actuelle : <strong>${names[b.plan] || b.plan}</strong></span>
         <span class="bc-exp">${exp}</span>
         <span class="bc-quota">Simulations complètes restantes : ${fullTxt} · Épreuves isolées restantes : ${subjTxt}</span>
-      </div>`;
+      </div>
+      ${promo}`;
   }
 
   function renderPlans() {
@@ -48,19 +62,33 @@ window.Billing = (() => {
 
     plans.forEach((p) => {
       const isCurrent = b && b.plan === p.id;
-      const price = p.price === 0
-        ? '<strong>Gratuit</strong>'
-        : `<strong>${PRICE_FMT.format(p.price)} FCFA</strong><span class="plan-interval"> / ${p.interval === 'quarter' ? '3 mois' : 'mois'}</span>`;
+      const featured = !!p.featured;
+      const showCompare = p.compareAtPrice && p.compareAtPrice > p.price;
+
+      let priceHtml;
+      if (p.price === 0) {
+        priceHtml = '<strong>Gratuit</strong>';
+      } else {
+        priceHtml = `
+          <div class="price-row">
+            ${showCompare ? `<span class="plan-compare">${PRICE_FMT.format(p.compareAtPrice)} FCFA</span>` : ''}
+            <strong>${PRICE_FMT.format(p.price)} FCFA</strong>
+            <span class="plan-interval">/ ${INTERVAL_LABEL[p.interval] || 'mois'}</span>
+          </div>
+          ${p.perMonth ? `<div class="plan-permonth">soit ${PRICE_FMT.format(p.perMonth)} FCFA / mois</div>` : ''}
+          ${p.saving ? `<div class="plan-saving">Tu économises ${PRICE_FMT.format(p.saving)} FCFA</div>` : ''}`;
+      }
 
       const card = document.createElement('div');
-      card.className = `plan-card ${isCurrent ? 'current' : ''}`;
+      card.className = `plan-card${featured ? ' featured' : ''}${isCurrent ? ' current' : ''}`;
       card.innerHTML = `
+        ${featured ? `<div class="plan-ribbon">★ ${p.badge || 'Recommandé'}</div>` : ''}
         <div class="plan-head">
           <h3>${p.name}</h3>
           ${isCurrent ? '<span class="plan-tag">Actuel</span>' : ''}
         </div>
         <p class="plan-tagline">${p.tagline}</p>
-        <div class="plan-price">${price}</div>
+        <div class="plan-price">${priceHtml}</div>
         <ul class="plan-features">
           ${p.features.map((f) => `<li>${f}</li>`).join('')}
         </ul>
@@ -71,15 +99,28 @@ window.Billing = (() => {
         cta.innerHTML = '<span class="btn btn-ghost btn-block">Abonnement actif</span>';
       } else if (p.price === 0) {
         cta.innerHTML = '<span class="btn btn-outline btn-block">Offre de base</span>';
-      } else if (p.tier > 0) {
+      } else {
         const btn = document.createElement('button');
-        btn.className = 'btn btn-primary btn-block';
-        btn.textContent = isCurrent ? 'Prolonger' : 'Choisir cette formule';
+        btn.className = `btn btn-block ${featured ? 'btn-primary' : 'btn-outline'}`;
+        btn.textContent = isCurrent ? 'Prolonger' : (p.cta || 'Choisir cette formule');
         btn.addEventListener('click', () => checkout(p.id, btn));
         cta.appendChild(btn);
+        cta.insertAdjacentHTML(
+          'beforeend',
+          `<div class="plan-note">${featured ? 'Paiement unique · 3 mois d\'accès · sans renouvellement automatique' : 'Paiement sécurisé · sans engagement'}</div>`,
+        );
       }
       list.appendChild(card);
     });
+
+    list.insertAdjacentHTML(
+      'afterend',
+      `<div class="pay-trust" id="pay-trust">
+        <span class="pay-lock">🔒</span>
+        <span>Paiement sécurisé par <strong>SasPay</strong></span>
+        <span class="pay-methods">Orange Money · MTN MoMo · Moov Money · Wave · Djamo · Carte bancaire</span>
+      </div>`,
+    );
   }
 
   async function checkout(planId, btn) {
@@ -93,17 +134,20 @@ window.Billing = (() => {
       } else {
         App.toast('Paiement indisponible pour le moment.', 'error');
         btn.disabled = false;
-        btn.textContent = 'Choisir cette formule';
+        btn.textContent = 'Réessayer';
       }
     } catch (err) {
       btn.disabled = false;
-      btn.textContent = 'Choisir cette formule';
+      btn.textContent = 'Réessayer';
       App.handleApiError(err);
     }
   }
 
   async function render() {
     if (!plans.length) await fetchPlans();
+    // nettoie les blocs injectés hors de #plans-list (trust strip précédent)
+    const oldTrust = document.getElementById('pay-trust');
+    if (oldTrust) oldTrust.remove();
     renderStatus();
     renderPlans();
   }

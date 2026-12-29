@@ -757,6 +757,54 @@ a.btn { text-decoration: none; }
   background: var(--card-bg);
 }
 .plan-card.current { border: 2px solid var(--primary); background: #F6F9FF; }
+
+/* Offre mise en avant (Pass Trimestre) */
+.plan-card.featured {
+  position: relative;
+  border: 2px solid var(--blue);
+  background: linear-gradient(180deg, #EEF4FF 0%, #FFFFFF 55%);
+  box-shadow: 0 12px 28px rgba(31, 90, 224, 0.18);
+  padding-top: 26px;
+  margin-top: 6px;
+}
+.plan-ribbon {
+  position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+  background: linear-gradient(90deg, #1F5AE0, #15A4C2);
+  color: #fff; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.02em;
+  padding: 6px 12px; border-radius: 999px; white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(31, 90, 224, 0.35);
+}
+.plan-card.featured .plan-head h3 { color: var(--blue); font-size: 1.08rem; }
+
+.price-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+.plan-compare { font-size: 0.85rem; color: var(--text-muted); text-decoration: line-through; opacity: 0.8; }
+.plan-permonth { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+.plan-saving {
+  display: inline-block; margin-top: 6px; font-size: 0.72rem; font-weight: 800;
+  color: #0B6B43; background: var(--success-bg); border-radius: 999px; padding: 3px 10px;
+}
+.plan-note { font-size: 0.7rem; color: var(--text-muted); text-align: center; margin-top: 8px; line-height: 1.4; }
+.plan-card.featured .plan-features li::before { color: var(--blue); }
+.plan-card.featured .plan-features li { color: var(--navy); }
+
+.promo-banner {
+  display: flex; gap: 10px; align-items: flex-start;
+  margin-top: 12px; padding: 12px 14px; border-radius: 14px;
+  background: linear-gradient(135deg, #162C4E 0%, #1F5AE0 100%);
+  color: #fff; box-shadow: 0 8px 20px rgba(22, 44, 78, 0.25);
+}
+.promo-banner .promo-emoji { font-size: 1.3rem; line-height: 1.2; }
+.promo-banner strong { display: block; font-size: 0.84rem; margin-bottom: 2px; }
+.promo-banner span:last-child { font-size: 0.74rem; opacity: 0.92; line-height: 1.4; }
+
+.pay-trust {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  text-align: center; margin-top: 16px; padding: 10px;
+  font-size: 0.74rem; color: var(--text-muted);
+}
+.pay-trust strong { color: var(--navy); }
+.pay-trust .pay-lock { font-size: 1rem; }
+.pay-methods { font-size: 0.68rem; opacity: 0.85; }
 .plan-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .plan-head h3 { font-family: 'Montserrat', sans-serif; font-size: 1rem; font-weight: 800; color: var(--navy); }
 .plan-tag { font-size: 0.7rem; font-weight: 700; color: var(--primary); background: #E3EDFF; padding: 3px 8px; border-radius: 999px; }

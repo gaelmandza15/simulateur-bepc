@@ -71,13 +71,22 @@ export const PLANS = {
     interval: 'quarter',
     months: 3,
     tier: 2,
+    // Mise en avant commerciale
+    featured: true,
+    badge: 'Recommandé — Meilleur rapport qualité/prix',
+    compareAtPrice: 6000,
+    saving: 1000,
+    perMonth: 1667,
+    cta: 'Je prends le Pass Trimestre',
     fullPerMonth: Infinity,
     subjectPerMonth: Infinity,
     subjectWindowDays: 30,
     features: [
-      'Équivalent de l’offre Réussite pendant 3 mois',
+      'Tout le contenu de l’offre Réussite pendant 3 mois',
+      'Simulations complètes et par matière illimitées',
+      'Génération IA illimitée + plan de révision personnalisé',
       'Idéal pour les parents : un seul paiement',
-      'Couvre toute la période des révisions',
+      'Couvre toute la période des révisions (avril → juin)',
     ],
   },
 };
@@ -97,6 +106,12 @@ export function publicPlans() {
     interval: p.interval,
     tier: p.tier,
     features: p.features,
+    featured: !!p.featured,
+    badge: p.badge || null,
+    compareAtPrice: p.compareAtPrice || null,
+    saving: p.saving || null,
+    perMonth: p.perMonth || null,
+    cta: p.cta || null,
   }));
 }
 
