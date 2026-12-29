@@ -1,4 +1,5 @@
 // Vue d'authentification : connexion / inscription.
+// Les comptes sont gérés par Supabase Auth (via API, voir api.js).
 window.Auth = (() => {
   function showTab(mode) {
     const login = mode === 'login';
@@ -21,7 +22,6 @@ window.Auth = (() => {
     setBusy(btn, true, 'Se connecter');
     try {
       const data = await API.login({ email, password });
-      API.setToken(data.token);
       App.state.user = data.user;
       document.getElementById('login-password').value = '';
       App.enterApp();
@@ -41,11 +41,20 @@ window.Auth = (() => {
     setBusy(btn, true, 'Créer mon compte');
     try {
       const data = await API.register({ email, full_name, password });
-      API.setToken(data.token);
       App.state.user = data.user;
+      document.getElementById('reg-password').value = '';
       App.enterApp();
     } catch (err) {
-      App.handleApiError(err);
+      if (err.needsEmailConfirmation) {
+        // Confirmation d'email activée sur le projet Supabase : pas de session
+        // tant que l'élève n'a pas cliqué sur le lien reçu par email.
+        document.getElementById('reg-password').value = '';
+        showTab('login');
+        document.getElementById('login-email').value = email;
+        App.toast(err.message, 'error');
+      } else {
+        App.handleApiError(err);
+      }
     } finally {
       setBusy(btn, false, 'Créer mon compte');
     }

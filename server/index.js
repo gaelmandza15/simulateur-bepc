@@ -40,6 +40,17 @@ app.use('/api/auth', rateLimit(30, 10 * 60 * 1000), authRoutes);
 app.use('/api/simulations', simulationsRoutes);
 app.use('/api/exams', examsRoutes);
 
+// Configuration publique Supabase pour le frontend (URL + clé publishable,
+// qui sont par nature publiques). Générée en JS pour être chargée avant api.js.
+app.get('/api/config.js', (req, res) => {
+  res.type('application/javascript').send(
+    `window.__SUPABASE_CONFIG__ = ${JSON.stringify({
+      url: config.supabaseUrl,
+      publishableKey: config.supabasePublishableKey,
+    })};`,
+  );
+});
+
 // Métadonnées publiques (matières, barème, mode IA).
 app.get('/api/meta', (req, res) => {
   res.json({

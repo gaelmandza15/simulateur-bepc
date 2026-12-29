@@ -1,10 +1,10 @@
 import { Router } from 'express';
-import db from '../db.js';
 import { requireAuth } from '../middleware/auth.js';
-import { getSubject, SUBJECTS } from '../data/program.js';
+import { getSubject } from '../data/program.js';
 import {
   createSimulation,
   getSimulation,
+  getExams,
   listSimulations,
   computeResult,
   areAllExamsCompleted,
@@ -14,35 +14,42 @@ const router = Router();
 router.use(requireAuth);
 
 // Liste les simulations de l'utilisateur.
-router.get('/', (req, res) => {
-  res.json({ simulations: listSimulations(req.userId) });
+router.get('/', async (req, res, next) => {
+  try {
+    res.json({ simulations: await listSimulations(req.supabase) });
+  } catch (err) {
+    next(err);
+  }
 });
 
 // Démarre une nouvelle simulation (complète ou sur une matière).
-router.post('/', (req, res) => {
-  const type = req.body?.type === 'subject' ? 'subject' : 'full';
-  let subjectKey = null;
+router.post('/', async (req, res, next) => {
+  try {
+    const type = req.body?.type === 'subject' ? 'subject' : 'full';
+    let subjectKey = null;
 
-  if (type === 'subject') {
-    subjectKey = String(req.body?.subject || '');
-    if (!getSubject(subjectKey)) {
-      return res.status(400).json({ error: 'Matière invalide.' });
+    if (type === 'subject') {
+      subjectKey = String(req.body?.subject || '');
+      if (!getSubject(subjectKey)) {
+        return res.status(400).json({ error: 'Matière invalide.' });
+      }
     }
-  }
 
-  const id = createSimulation(req.userId, type, subjectKey);
-  res.status(201).json({ id, type, subject_key: subjectKey });
+    const id = await createSimulation(req.supabase, req.user.id, type, subjectKey);
+    res.status(201).json({ id, type, subject_key: subjectKey });
+  } catch (err) {
+    next(err);
+  }
 });
 
 // Détail d'une simulation (avec l'état de chaque épreuve).
-router.get('/:id', (req, res) => {
-  const sim = getSimulation(Number(req.params.id), req.userId);
-  if (!sim) return res.status(404).json({ error: 'Simulation introuvable.' });
+router.get('/:id', async (req, res, next) => {
+  try {
+    const sim = await getSimulation(req.supabase, Number(req.params.id));
+    if (!sim) return res.status(404).json({ error: 'Simulation introuvable.' });
 
-  const exams = db
-    .prepare('SELECT * FROM exams WHERE simulation_id = ? ORDER BY id ASC')
-    .all(sim.id)
-    .map((e) => {
+    const rows = await getExams(req.supabase, sim.id);
+    const exams = rows.map((e) => {
       const subject = getSubject(e.subject_key);
       return {
         id: e.id,
@@ -57,33 +64,32 @@ router.get('/:id', (req, res) => {
       };
     });
 
-  let result = null;
-  if (sim.result_json) result = JSON.parse(sim.result_json);
-
-  res.json({ simulation: sim, exams, result });
+    const result = sim.result_json ? JSON.parse(sim.result_json) : null;
+    res.json({ simulation: sim, exams, result });
+  } catch (err) {
+    next(err);
+  }
 });
 
 // Calcule le résultat final et le diagnostic (IA) d'une simulation terminée.
-router.get('/:id/result', async (req, res) => {
-  const sim = getSimulation(Number(req.params.id), req.userId);
-  if (!sim) return res.status(404).json({ error: 'Simulation introuvable.' });
-
-  if (!areAllExamsCompleted(sim.id)) {
-    return res.status(400).json({
-      error: 'Toutes les épreuves ne sont pas encore terminées.',
-      exams_done: db
-        .prepare('SELECT COUNT(*) AS c FROM exams WHERE simulation_id = ? AND status = ?')
-        .get(sim.id, 'completed').c,
-      exams_total: SUBJECTS.length,
-    });
-  }
-
+router.get('/:id/result', async (req, res, next) => {
   try {
-    const result = await computeResult(sim.id);
+    const sim = await getSimulation(req.supabase, Number(req.params.id));
+    if (!sim) return res.status(404).json({ error: 'Simulation introuvable.' });
+
+    if (!(await areAllExamsCompleted(req.supabase, sim.id))) {
+      const rows = await getExams(req.supabase, sim.id);
+      return res.status(400).json({
+        error: 'Toutes les épreuves ne sont pas encore terminées.',
+        exams_done: rows.filter((e) => e.status === 'completed').length,
+        exams_total: rows.length,
+      });
+    }
+
+    const result = await computeResult(req.supabase, sim.id);
     res.json({ result });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Erreur lors du calcul du résultat." });
+    next(err);
   }
 });
 

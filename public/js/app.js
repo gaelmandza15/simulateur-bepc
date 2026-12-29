@@ -56,8 +56,12 @@ window.App = (() => {
     toast(err.message || 'Une erreur est survenue.', 'error');
   }
 
-  function logout(expired) {
-    API.setToken(null);
+  async function logout(expired) {
+    try {
+      await API.logout();
+    } catch {
+      /* déconnexion locale quand même */
+    }
     state.user = null;
     document.getElementById('btn-logout').style.display = 'none';
     if (expired) toast('Session expirée, reconnecte-toi.', 'error');
@@ -76,14 +80,15 @@ window.App = (() => {
       /* l'app reste fonctionnelle */
     }
 
-    if (API.getToken()) {
+    // Session Supabase existante ? On la valide auprès du backend.
+    if (await API.getSession()) {
       try {
         const { user } = await API.me();
         state.user = user;
         enterApp();
         return;
       } catch {
-        API.setToken(null);
+        await API.logout();
       }
     }
     showView('auth');
@@ -145,7 +150,9 @@ window.App = (() => {
           badge = `<span class="hi-badge fail">${sim.avg.toFixed(2)}/20</span>`;
         }
         const label = sim.type === 'subject' ? `Entraînement — ${sim.subject_name}` : 'Simulation BEPC complète';
-        const date = sim.created_at ? new Date(sim.created_at.replace(' ', 'T') + 'Z').toLocaleDateString('fr-FR') : '';
+        const raw = sim.created_at || '';
+        const parsed = new Date(raw.includes('T') ? raw : raw.replace(' ', 'T') + 'Z');
+        const date = raw && !isNaN(parsed) ? parsed.toLocaleDateString('fr-FR') : '';
         item.innerHTML = `
           <div class="hi-left">
             <h4>${label}</h4>

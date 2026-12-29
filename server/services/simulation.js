@@ -1,44 +1,53 @@
-import db from '../db.js';
 import { SUBJECTS, getSubject } from '../data/program.js';
 import { computeGlobal, buildAnalysis } from './analysis.js';
 
 // =====================================================================
-//  Orchestration des simulations : création, calcul du résultat, cache.
+//  Orchestration des simulations — données stockées dans Supabase (Postgres),
+//  accès limité par Row Level Security (chaque utilisateur voit ses lignes).
 // =====================================================================
 
-export function createSimulation(userId, type = 'full', subjectKey = null) {
-  const info = db
-    .prepare('INSERT INTO simulations (user_id, type, subject_key) VALUES (?, ?, ?)')
-    .run(userId, type, subjectKey);
-  const simId = Number(info.lastInsertRowid);
+export async function createSimulation(supabase, userId, type = 'full', subjectKey = null) {
+  const { data, error } = await supabase
+    .from('simulations')
+    .insert({ user_id: userId, type, subject_key: subjectKey })
+    .select('id')
+    .single();
+  if (error) throw error;
+  const simId = data.id;
 
-  const keys =
-    type === 'subject' && subjectKey ? [subjectKey] : SUBJECTS.map((s) => s.key);
-  const insertExam = db.prepare(
-    'INSERT INTO exams (simulation_id, subject_key) VALUES (?, ?)',
-  );
-  for (const key of keys) insertExam.run(simId, key);
-
+  const keys = type === 'subject' && subjectKey ? [subjectKey] : SUBJECTS.map((s) => s.key);
+  for (const key of keys) {
+    const { error: e } = await supabase.from('exams').insert({ simulation_id: simId, subject_key: key });
+    if (e) throw e;
+  }
   return simId;
 }
 
-export function getSimulation(simId, userId) {
-  const sim = db
-    .prepare('SELECT * FROM simulations WHERE id = ? AND user_id = ?')
-    .get(simId, userId);
-  return sim || null;
+export async function getSimulation(supabase, simId) {
+  const { data, error } = await supabase
+    .from('simulations')
+    .select('*')
+    .eq('id', simId)
+    .maybeSingle();
+  if (error) throw error;
+  return data || null; // RLS : null si la ligne n'appartient pas à l'utilisateur
 }
 
-function getExams(simId) {
-  return db.prepare('SELECT * FROM exams WHERE simulation_id = ? ORDER BY id ASC').all(simId);
+export async function getExams(supabase, simId) {
+  const { data, error } = await supabase
+    .from('exams')
+    .select('*')
+    .eq('simulation_id', simId)
+    .order('id', { ascending: true });
+  if (error) throw error;
+  return data || [];
 }
 
-export function areAllExamsCompleted(simId) {
-  const rows = getExams(simId);
-  return rows.length > 0 && rows.every((r) => r.status === 'completed');
+export async function areAllExamsCompleted(supabase, simId) {
+  const exams = await getExams(supabase, simId);
+  return exams.length > 0 && exams.every((r) => r.status === 'completed');
 }
 
-// Assemble le relevé détaillé par matière (pour le diagnostic).
 function buildSubjectResults(exams) {
   return exams.map((exam) => {
     const subject = getSubject(exam.subject_key);
@@ -46,7 +55,11 @@ function buildSubjectResults(exams) {
     const grading = exam.grading_json ? JSON.parse(exam.grading_json) : [];
     const details = grading.map((g) => {
       const q = questions[g.index] || {};
-      return { topic: q.topic || subject?.name || 'Chapitre', correct: !!g.correct, explanation: g.feedback || q.explanation || '' };
+      return {
+        topic: q.topic || subject?.name || 'Chapitre',
+        correct: !!g.correct,
+        explanation: g.feedback || q.explanation || '',
+      };
     });
 
     return {
@@ -60,16 +73,15 @@ function buildSubjectResults(exams) {
   });
 }
 
-// Calcule (ou recharge depuis le cache) le résultat complet d'une simulation.
-export async function computeResult(simId) {
-  const sim = db.prepare('SELECT * FROM simulations WHERE id = ?').get(simId);
+export async function computeResult(supabase, simId) {
+  const sim = await getSimulation(supabase, simId);
   if (!sim) throw new Error('Simulation introuvable');
 
   if (sim.status === 'completed' && sim.result_json) {
     return JSON.parse(sim.result_json);
   }
 
-  const exams = getExams(simId);
+  const exams = await getExams(supabase, simId);
   const subjectResults = buildSubjectResults(exams);
   const global = computeGlobal(subjectResults);
   const analysis = await buildAnalysis(subjectResults);
@@ -93,20 +105,25 @@ export async function computeResult(simId) {
     analysis,
   };
 
-  db.prepare(
-    "UPDATE simulations SET status = 'completed', completed_at = datetime('now'), result_json = ? WHERE id = ?",
-  ).run(JSON.stringify(result), simId);
+  const { error } = await supabase
+    .from('simulations')
+    .update({ status: 'completed', completed_at: new Date().toISOString(), result_json: JSON.stringify(result) })
+    .eq('id', simId);
+  if (error) throw error;
 
   return result;
 }
 
-export function listSimulations(userId) {
-  const rows = db
-    .prepare('SELECT * FROM simulations WHERE user_id = ? ORDER BY id DESC LIMIT 100')
-    .all(userId);
+export async function listSimulations(supabase) {
+  const { data, error } = await supabase
+    .from('simulations')
+    .select('id, type, subject_key, status, created_at, completed_at, result_json, exams(status)')
+    .order('id', { ascending: false })
+    .limit(100);
+  if (error) throw error;
 
-  return rows.map((sim) => {
-    const exams = getExams(sim.id);
+  return (data || []).map((sim) => {
+    const exams = sim.exams || [];
     const doneCount = exams.filter((e) => e.status === 'completed').length;
     let avg = null;
     let verdict = null;

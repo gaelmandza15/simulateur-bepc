@@ -25,6 +25,9 @@ const config = {
   // Dossier où est stockée la base SQLite. En production, pointer vers un
   // volume persistant (ex. DATA_DIR=/data sur Railway/Render).
   dataDir: process.env.DATA_DIR || '',
+  // Supabase (base de données + authentification).
+  supabaseUrl: process.env.SUPABASE_URL || '',
+  supabasePublishableKey: process.env.SUPABASE_PUBLISHABLE_KEY || '',
 };
 
 export default config;

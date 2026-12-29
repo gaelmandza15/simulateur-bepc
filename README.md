@@ -1,4 +1,4 @@
-# 🎓 Simulateur BEPC Côte d'Ivoire
+﻿# 🎓 Simulateur BEPC Côte d'Ivoire
 
 Simulateur d'examen **mobile-first** du BEPC (Brevet d'Études du Premier Cycle), au format **SaaS multi-utilisateurs**.
 
@@ -15,7 +15,7 @@ L'élève ouvre l'outil sur son téléphone, lance une simulation, passe des ép
 
 ## ✨ Fonctionnalités
 
-- 🔐 **Comptes élèves** : inscription / connexion email + mot de passe (JWT, mot de passe hashé bcrypt).
+- 🔐 **Comptes élèves** : inscription / connexion email + mot de passe via **Supabase Auth**.
 - 🧠 **Génération IA** d'épreuves réalistes : QCM **et** questions à **réponse rédigée** (démonstration, justification, rédaction), comme au vrai BEPC.
 - 📝 **Correction automatique** : QCM en déterministe, réponses rédigées corrigées par l'IA (note partielle + feedback pédagogique).
 - 📊 **Diagnostic IA** : points forts / points faibles / plan de révision personnalisé.
@@ -28,8 +28,8 @@ L'élève ouvre l'outil sur son téléphone, lance une simulation, passe des ép
 | Couche      | Techno                                                        |
 |-------------|---------------------------------------------------------------|
 | Backend     | Node.js + Express                                             |
-| Base de données | SQLite natif (`node:sqlite`, **zéro compilation native**) |
-| Auth        | JWT (`jsonwebtoken`) + `bcryptjs`                             |
+| Base de données | **Supabase PostgreSQL** (accès via `@supabase/supabase-js`, Row Level Security) |
+| Auth        | **Supabase Auth** (JWT vérifié côté serveur)                  |
 | IA          | OpenAI / Anthropic / Gemini (client unifié, configurable)     |
 | Frontend    | HTML + CSS + JavaScript (vanilla, aucune dépendance)          |
 
@@ -42,12 +42,25 @@ Prérequis : **Node.js ≥ 22.5** (testé sur Node 24).
 ```bash
 npm install
 
-# (optionnel) configurer l'IA : copier et remplir le fichier .env
+# Copier et remplir le fichier .env (IA + Supabase)
 copy .env.example .env      # Windows
 # cp .env.example .env       # macOS / Linux
 
+# Appliquer les migrations SQL sur le projet Supabase
+npm run db:migrate
+
 npm start
 ```
+
+### 🔑 Variables Supabase (dans `.env`, jamais commité)
+
+| Variable | Rôle |
+|---|---|
+| `SUPABASE_URL` | URL du projet (`https://<ref>.supabase.co`) |
+| `SUPABASE_PUBLISHABLE_KEY` | Clé publishable (publique, utilisée côté navigateur et serveur) |
+| `SUPABASE_DATABASE_URL` | Chaîne Postgres (pooler) — **secret**, utilisée uniquement par `npm run db:migrate` |
+
+Les tables (`simulations`, `exams`) sont définies dans `supabase/migrations/` et protégées par **Row Level Security** : chaque élève ne lit et n'écrit que ses propres données.
 
 Puis ouvre **http://localhost:4000** sur ton téléphone ou navigateur.
 
@@ -95,9 +108,9 @@ SIMULATEUR-BEPC/
 ├── server/
 │   ├── index.js               # Serveur Express (API + fichiers statiques)
 │   ├── config.js              # Chargement de l'environnement
-│   ├── db.js                  # Schéma SQLite + connexion
+│   ├── supabase.js            # Clients Supabase (anon + scopé utilisateur)
 │   ├── data/program.js        # Programme BEPC (matières, coefficients, banque)
-│   ├── middleware/auth.js     # Middleware JWT
+│   ├── middleware/auth.js     # Vérification du jeton Supabase
 │   ├── routes/                # auth / simulations / exams
 │   └── services/
 │       ├── ai.js              # Client IA multi-provider
@@ -108,8 +121,12 @@ SIMULATEUR-BEPC/
 ├── public/
 │   ├── index.html             # Application (vue auth, dashboard, exam, résultats)
 │   ├── css/styles.css         # Design mobile-first
+│   ├── vendor/supabase.js     # Bundle navigateur @supabase/supabase-js
 │   └── js/                    # api / app / auth / exam / results
-└── data/simulateur.db         # Base SQLite (créée au premier lancement)
+├── scripts/migrate.mjs        # Applique supabase/migrations/*.sql
+└── supabase/
+    ├── config.jsonc           # Config CLI Supabase
+    └── migrations/            # Schéma PostgreSQL (tables + RLS)
 ```
 
 ## 📊 Programme et barème
@@ -138,76 +155,29 @@ Le référentiel est centralisé dans `server/data/program.js` (modifiable) :
 
 ## 🔒 Sécurité
 
-- Mots de passe hashés avec **bcrypt** (12+ tours de sel non requis ici, 10 par défaut).
-- Authentification par **JWT** (secret à renseigner via `JWT_SECRET` en production).
+- Comptes et mots de passe gérés par **Supabase Auth** (hashage et politiques gérés par Supabase).
+- Le backend vérifie chaque **JWT Supabase** (`auth.getUser`) avant toute route protégée.
+- **Row Level Security** activée sur `simulations` et `exams` : un élève ne peut accéder qu'à ses propres lignes, même si un identifiant est deviné.
 - **Limiteur de débit** sur les routes d'authentification (anti brute-force).
+- La clé IA (`AI_API_KEY`) et la chaîne Postgres (`SUPABASE_DATABASE_URL`) restent **côté serveur uniquement**.
 - Validation des entrées, requêtes JSON limitées à 1 Mo.
-- Chaque épreuve est vérifiée comme appartenant à l'utilisateur connecté (pas d'accès croisé).
 
 ## 🏭 Déploiement en production
 
-### Étape 1 — Publier le code sur GitHub
+La base et l'authentification étant sur **Supabase** (hébergées), il ne reste qu'à déployer le serveur Node + le frontend statique :
 
-```bash
-git init
-git add .
-git commit -m "Simulateur BEPC CI"
-# puis crée un dépôt sur github.com et :
-git remote add origin https://github.com/TON-COMPTE/simulateur-bepc.git
-git push -u origin main
-```
+1. **GitHub** : pousser le dépôt (`.env` est ignoré par `.gitignore`).
+2. **Hébergeur** (Railway, Render, Fly.io, VPS, RunPod…) : déployer avec le `Dockerfile` fourni.
+3. **Variables d'environnement** à définir sur l'hébergeur :
+   - `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`
+   - `AI_PROVIDER`, `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL`
+   - `PORT` (fourni par l'hébergeur en général)
+4. **Base** : rien à faire sur l'hébergeur — les tables sont déjà sur Supabase (`npm run db:migrate` uniquement pour appliquer de nouvelles migrations).
+5. **Supabase Auth** : dans le dashboard → *Authentication → URL Configuration*, ajouter l'URL publique de l'app dans **Site URL** et **Redirect URLs** (utile pour les liens de confirmation d'email).
 
-*(Le fichier `.env` est ignoré par `.gitignore` : ta clé IA ne partira jamais dans le dépôt.)*
+> ⚠️ Le projet Supabase est configuré avec **confirmation d'email activée** (réglage par défaut) : un nouvel élève doit cliquer sur le lien reçu par email avant de pouvoir se connecter. Pour une inscription instantanée (sans email), désactiver *Confirm email* dans *Authentication → Sign In / Providers → Email*.
 
-### Étape 2 — Déployer (choisis UNE plateforme)
+### Passage à l'échelle
 
-**Railway** (le plus simple) :
-1. Connecte ton compte GitHub sur [railway.app](https://railway.app) → « New Project » → « Deploy from GitHub » → choisis le dépôt.
-2. Railway détecte le `Dockerfile` et déploie automatiquement.
-3. **Volume** : dans l'onglet du service → « Volumes » → ajoute un volume monté sur **`/data`** (persistance de la base SQLite).
-4. **Variables** : ajoute `JWT_SECRET` (longue chaîne aléatoire) et `AI_API_KEY` (+ `AI_BASE_URL`, `AI_MODEL` selon ton fournisseur). `PORT` est fourni automatiquement.
-
-**Render** :
-1. [render.com](https://render.com) → « New » → « Web Service » → connecte le dépôt.
-2. Start command : `npm start` (ou build Dockerfile).
-3. **Disque persistant** : monte un disque sur **`/data`**.
-4. Ajoute les mêmes variables d'environnement.
-
-**Fly.io / VPS** : déploie le Dockerfile (`fly deploy`), monte un volume sur `/data`, renseigne les variables.
-
-### Déployer sur RunPod (pod CPU + volume persistant)
-
-RunPod est pensé pour le GPU/ML, mais l'appli n'a pas besoin de GPU (l'IA est appelée via API). Utilise un **pod CPU** et un **Network Volume** pour la base.
-
-1. **Volume** : dans la console RunPod → « Storage » → « Network Volumes » → crée un volume (ex. 5 Go). Note son chemin de montage (généralement `/workspace`).
-2. **Pod** : « Pods » → « Deploy » → choisis un **template CPU** (pas GPU). Dans les réglages :
-   - **Expose HTTP Port** : `8000` ;
-   - **Environnement** : ajoute `JWT_SECRET`, `AI_API_KEY` (+ `AI_BASE_URL`, `AI_MODEL`), et `PORT=8000`.
-3. **Récupérer le code** : dans le terminal du pod (via JupyterLab), clone le dépôt :
-   ```bash
-   cd /workspace
-   git clone https://github.com/TON-COMPTE/simulateur-bepc.git
-   cd simulateur-bepc
-   ```
-4. **Lancer** :
-   ```bash
-   bash runpod-start.sh
-   ```
-5. **Accès** : RunPod fournit une URL publique du type `https://<pod-id>-8000.proxy.runpod.net`.
-
-> 💡 **Pense à arrêter le pod quand tu ne l'utilises pas** : le Network Volume conserve la base, mais un pod allumé est facturé en continu.
-
-### Étape 3 — Vérifier
-
-- Ouvre l'URL publique, crée un compte, lance une simulation.
-- Les données survivent aux redéploiements grâce au volume `/data`.
-
-### ⚠️ Point important : persistance de la base
-
-La base SQLite est un fichier unique. Sur les PaaS, le disque local est **éphémère** : sans volume persistant monté sur `/data`, les comptes et résultats seraient **effacés à chaque déploiement**. Monte toujours un volume sur `/data` (le code utilise la variable `DATA_DIR`).
-
-### Passage à l'échelle (des milliers d'utilisateurs)
-
-- SQLite en mode WAL suffit largement pour des centaines/milliers d'élèves sur un seul serveur.
-- Pour aller au-delà, remplace `db.js` (couche d'accès) par PostgreSQL : les requêtes sont du SQL simple, le reste du code ne change pas.
-- Ajoute un reverse proxy (Nginx/Caddy) + HTTPS, et un processus d'exécution avec `node --watch` ou `pm2`.
+- Supabase (PostgreSQL managé) encaisse sans souci des milliers d'élèves ; la logique reste dans Express, facile à passer en serverless (Vercel) si besoin.
+- Ajouter un reverse proxy (Nginx/Caddy) + HTTPS sur un VPS, ou utiliser le HTTPS fourni par la plateforme.
