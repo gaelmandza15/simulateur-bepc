@@ -172,6 +172,9 @@ La base et l'authentification étant sur **Supabase** (hébergées), il ne reste
    - `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`
    - `AI_PROVIDER`, `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL`
    - `PORT` (fourni par l'hébergeur en général)
+**Vercel (déployé)** : l'app est en ligne sur https://simulateur-bepc.vercel.app. Le frontend est servi par le CDN Vercel (public/), et toutes les routes /api/* sont exécutées par la fonction serverless pi/index.js (qui réutilise server/app.js). Déploiement : 
+px vercel deploy --prod. Les variables d'environnement ci-dessous sont à définir dans le projet Vercel. Durée max d'une fonction : 60 s (ercel.json).
+
 4. **Base** : rien à faire sur l'hébergeur — les tables sont déjà sur Supabase (`npm run db:migrate` uniquement pour appliquer de nouvelles migrations).
 5. **Supabase Auth** : dans le dashboard → *Authentication → URL Configuration*, ajouter l'URL publique de l'app dans **Site URL** et **Redirect URLs** (utile pour les liens de confirmation d'email).
 
