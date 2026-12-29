@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#162C4E" />
+  <title>Simulateur BEPC Côte d'Ivoire</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <svg width="32" height="32" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+          <path d="M60 12L108 30L60 48L12 30L60 12Z" fill="#1F5AE0" stroke="#162C4E" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M60 12L108 30L60 48V12Z" fill="#162C4E" opacity="0.35"/>
+          <rect x="33" y="42" width="54" height="66" rx="9" fill="#FFFFFF" stroke="#162C4E" stroke-width="6"/>
+          <path d="M40 76A20 20 0 0 1 51 58" stroke="#1F5AE0" stroke-width="6" stroke-linecap="round"/>
+          <path d="M54 56A20 20 0 0 1 68 56" stroke="#15A4C2" stroke-width="6" stroke-linecap="round"/>
+          <path d="M71 58A20 20 0 0 1 80 76" stroke="#F5A623" stroke-width="6" stroke-linecap="round"/>
+          <line x1="60" y1="78" x2="73" y2="63" stroke="#162C4E" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="60" cy="78" r="4.5" fill="#162C4E"/>
+        </svg>
+        <div class="topbar-title">
+          SIMULATEUR BEPC
+          <span>BREVET DES COLLÈGES</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="badge-ci" id="badge-ci">
+          <span class="flag-ci"><i></i><i></i><i></i></span>
+          Programme CI
+        </div>
+        <button id="btn-logout" class="btn-logout" style="display:none;" aria-label="Se déconnecter">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- VIEW 0: AUTHENTIFICATION -->
+    <section id="view-auth" class="view active">
+      <div class="auth-brand">
+        <svg width="120" height="116" viewBox="0 0 160 155" fill="none" aria-label="Logo Simulateur BEPC">
+          <path d="M80 10L148 36L80 60L12 36L80 10Z" fill="#1F5AE0" stroke="#162C4E" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M80 10L148 36L80 60V10Z" fill="#162C4E" opacity="0.45"/>
+          <path d="M46 47V64C46 64 62 72 80 78C98 72 114 64 114 64V47L80 60L46 47Z" fill="#1F5AE0" stroke="#162C4E" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M80 60L114 47V64C114 64 98 72 80 78V60Z" fill="#162C4E" opacity="0.42"/>
+          <path d="M77 33L33 46V67" stroke="#F5A623" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="80" cy="33" r="4.5" fill="#162C4E"/>
+          <circle cx="33" cy="69" r="5" fill="#F5A623" stroke="#162C4E" stroke-width="3"/>
+          <path d="M29 74L26 92H40L37 74H29Z" fill="#F5A623" stroke="#162C4E" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M45 62V136C45 142.6 50.4 148 57 148H103C109.6 148 115 142.6 115 136V62" fill="#FFFFFF" stroke="#162C4E" stroke-width="6" stroke-linecap="round"/>
+          <rect x="45" y="128" width="70" height="20" rx="6" fill="#162C4E"/>
+          <rect x="72" y="136" width="16" height="4" rx="2" fill="#6F86A6"/>
+          <path d="M56 108A24 24 0 0 1 63 91" stroke="#1F5AE0" stroke-width="8" stroke-linecap="butt"/>
+          <path d="M65 89A24 24 0 0 1 79 84" stroke="#15A4C2" stroke-width="8" stroke-linecap="butt"/>
+          <path d="M82 84A24 24 0 0 1 97 90" stroke="#F5A623" stroke-width="8" stroke-linecap="butt"/>
+          <path d="M99 92A24 24 0 0 1 104 108" stroke="#F2991F" stroke-width="8" stroke-linecap="butt"/>
+          <line x1="80" y1="108" x2="97" y2="91" stroke="#162C4E" stroke-width="4.5" stroke-linecap="round"/>
+          <circle cx="80" cy="108" r="6" fill="#FFFFFF" stroke="#162C4E" stroke-width="4"/>
+        </svg>
+        <div class="brand-wordmark">
+          <div class="w-sim">SIMULATEUR</div>
+          <div class="w-bepc">BEPC</div>
+          <div class="w-sub">BREVET DES COLLÈGES</div>
+        </div>
+        <p class="hero-desc">
+          Passe les épreuves du BEPC comme le jour J sur ton téléphone. Des sujets générés par IA selon le programme officiel de 3ème en Côte d'Ivoire, suivis d'un diagnostic complet.
+        </p>
+      </div>
+
+      <div class="auth-tabs">
+        <button id="tab-login" class="auth-tab active">Connexion</button>
+        <button id="tab-register" class="auth-tab">Inscription</button>
+      </div>
+
+      <form id="form-login" class="auth-form">
+        <div class="input-group">
+          <label for="login-email">Email</label>
+          <input id="login-email" type="email" class="input-field" placeholder="ex : aya.kouassi@gmail.com" autocomplete="email" />
+        </div>
+        <div class="input-group">
+          <label for="login-password">Mot de passe</label>
+          <input id="login-password" type="password" class="input-field" placeholder="••••••••" autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn btn-primary">Se connecter</button>
+      </form>
+
+      <form id="form-register" class="auth-form" style="display:none;">
+        <div class="input-group">
+          <label for="reg-name">Nom complet</label>
+          <input id="reg-name" type="text" class="input-field" placeholder="Ex : Kouassi Aya" maxlength="35" autocomplete="name" />
+        </div>
+        <div class="input-group">
+          <label for="reg-email">Email</label>
+          <input id="reg-email" type="email" class="input-field" placeholder="ex : aya.kouassi@gmail.com" autocomplete="email" />
+        </div>
+        <div class="input-group">
+          <label for="reg-password">Mot de passe</label>
+          <input id="reg-password" type="password" class="input-field" placeholder="6 caractères minimum" autocomplete="new-password" />
+        </div>
+        <button type="submit" class="btn btn-primary">Créer mon compte</button>
+      </form>
+
+      <div class="ai-note" style="margin-top:16px;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
+        <div><strong>Moteur IA Programme Ivoirien :</strong> chaque épreuve est générée dynamiquement à partir des chapitres clés de 3ème et analyse tes erreurs pour cibler tes révisions.</div>
+      </div>
+    </section>
+
+    <!-- VIEW 1: ACCUEIL / TABLEAU DE BORD -->
+    <section id="view-home" class="view">
+      <div class="home-greeting">
+        <div>
+          <h2 id="home-hello">Bonjour 👋</h2>
+          <p>Prêt à t'entraîner pour le BEPC ?</p>
+        </div>
+        <div class="avatar" id="home-avatar">A</div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-pill"><strong id="meta-count">7</strong><span>Épreuves</span></div>
+        <div class="info-pill"><strong>Coeff. 15</strong><span>Barème CI</span></div>
+        <div class="info-pill"><strong id="meta-pass">10 / 20</strong><span>Seuil d'admission</span></div>
+      </div>
+
+      <button id="btn-start-sim" class="btn btn-primary">
+        Lancer la simulation BEPC
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+
+      <h3 class="section-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F5AE0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
+        S'entraîner sur une matière
+      </h3>
+      <div id="practice-list" class="practice-list"></div>
+
+      <h3 class="section-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15A4C2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Mes simulations
+      </h3>
+      <div id="history-list" class="history-list"></div>
+    </section>
+
+    <!-- VIEW 2: HUB DES ÉPREUVES -->
+    <section id="view-hub" class="view">
+      <div class="hub-header">
+        <h2 id="hub-greeting">Session d'examen</h2>
+        <p>Complète chaque épreuve virtuelle pour obtenir ton verdict d'admission.</p>
+      </div>
+
+      <div class="progress-bar-wrap">
+        <div class="progress-meta">
+          <span>Progression des épreuves</span>
+          <span id="hub-progress-text">0 / 7 terminées</span>
+        </div>
+        <div class="progress-track"><div id="hub-progress-fill" class="progress-fill"></div></div>
+      </div>
+
+      <div id="subject-list" class="subject-list"></div>
+
+      <button id="btn-finish-all" class="btn btn-primary" disabled>Calculer mon résultat BEPC</button>
+      <button id="btn-abandon" class="btn btn-ghost" style="margin-top:8px;">Retour à l'accueil</button>
+    </section>
+
+    <!-- VIEW 3: CHARGEMENT IA -->
+    <section id="view-loading" class="view">
+      <div class="loader-box">
+        <div class="spinner-ring"></div>
+        <h3 id="loader-title">Génération de l'épreuve par IA...</h3>
+        <p id="loader-desc">Sélection des exercices conformes au programme de 3ème (Côte d'Ivoire) et calibrage du barème officiel.</p>
+      </div>
+    </section>
+
+    <!-- VIEW 4: PASSATION D'UNE ÉPREUVE -->
+    <section id="view-exam" class="view">
+      <div class="exam-official-banner">
+        <div>
+          <div id="exam-subject-name" class="sub-name">Mathématiques</div>
+          <div id="exam-subject-meta" class="sub-meta">Coefficient 3 — Programme 3ème CI</div>
+        </div>
+        <div class="exam-timer">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span id="exam-timer-val">05:00</span>
+        </div>
+      </div>
+
+      <div id="q-step-indicator" class="q-step-indicator"></div>
+
+      <div class="question-card">
+        <span id="q-topic-tag" class="q-topic-tag">Chapitre</span>
+        <div id="q-context" class="q-context" style="display:none;"></div>
+        <div id="q-text" class="q-text"></div>
+        <div id="options-list" class="options-list"></div>
+        <div id="open-answer-wrap" style="display:none;">
+          <div class="open-hint" id="open-hint">Réponse rédigée — justifie et détaille ton raisonnement</div>
+          <textarea id="open-answer" class="input-field textarea" rows="6" placeholder="Écris ta réponse ici..."></textarea>
+        </div>
+      </div>
+
+      <div class="exam-actions">
+        <button id="btn-prev-q" class="btn btn-outline" style="flex:1;">Précédent</button>
+        <button id="btn-next-q" class="btn btn-primary" style="flex:2;" disabled>Suivant</button>
+      </div>
+      <button id="btn-quit-exam" class="btn btn-ghost" style="margin-top:10px;">Quitter l'épreuve et sauvegarder</button>
+    </section>
+
+    <!-- VIEW 5: RÉSULTATS ET DIAGNOSTIC IA -->
+    <section id="view-results" class="view">
+      <div class="verdict-card">
+        <div class="gauge-wrap">
+          <svg viewBox="0 0 220 125" width="210" height="120" aria-label="Jauge de moyenne">
+            <path d="M 25 110 A 85 85 0 0 1 195 110" fill="none" stroke="#E2E8F0" stroke-width="18" stroke-linecap="round"/>
+            <path d="M 25 110 A 85 85 0 0 1 68 37" fill="none" stroke="#1F5AE0" stroke-width="18" stroke-linecap="butt"/>
+            <path d="M 72 34 A 85 85 0 0 1 138 30" fill="none" stroke="#15A4C2" stroke-width="18" stroke-linecap="butt"/>
+            <path d="M 142 32 A 85 85 0 0 1 195 110" fill="none" stroke="#F5A623" stroke-width="18" stroke-linecap="butt"/>
+            <line x1="110" y1="12" x2="110" y2="38" stroke="#162C4E" stroke-width="3"/>
+            <g id="result-needle" transform="rotate(-90 110 110)"><line x1="110" y1="110" x2="110" y2="38" stroke="#162C4E" stroke-width="5" stroke-linecap="round"/></g>
+            <circle cx="110" cy="110" r="9" fill="#FFFFFF" stroke="#162C4E" stroke-width="5"/>
+          </svg>
+        </div>
+        <div class="score-readout">
+          <span id="res-avg" class="avg-num">00.00</span><span class="avg-den"> / 20</span>
+          <div id="res-points" class="pts-total">Total pondéré : 0 / 300 points</div>
+        </div>
+        <div id="res-verdict-banner" class="verdict-banner admitted">ADMIS AU BEPC</div>
+        <p id="res-verdict-sub" class="verdict-sub"></p>
+      </div>
+
+      <h3 class="section-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F5AE0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="12" y2="17"/></svg>
+        Relevé de notes par matière
+      </h3>
+      <div id="res-grades-card" class="card"></div>
+
+      <h3 class="section-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#108A55" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Tes points forts et tes points faibles
+      </h3>
+      <div id="res-sw-list" class="diag-list"></div>
+
+      <h3 class="section-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5A623" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Ce sur quoi tu dois travailler et pourquoi
+      </h3>
+      <div id="res-plan-list" class="diag-list"></div>
+
+      <div class="footer-spacer"></div>
+      <button id="btn-restart" class="btn btn-navy">Lancer une nouvelle simulation</button>
+    </section>
+
+    <div id="toast" class="toast" role="alert"></div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/app.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/exam.js"></script>
+  <script src="/js/results.js"></script>
+</body>
+</html>

@@ -1,0 +1,1813 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Simulateur BEPC Côte d'Ivoire</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #162C4E;
+      --navy-deep: #0F1F38;
+      --blue: #1F5AE0;
+      --blue-light: #EAF0FD;
+      --cyan: #15A4C2;
+      --cyan-light: #E6F6FA;
+      --amber: #F5A623;
+      --amber-light: #FEF4E2;
+      --success: #108A55;
+      --success-bg: #E7F6EF;
+      --danger: #D13438;
+      --danger-bg: #FCEAEA;
+      --bg: #F4F7FC;
+      --surface: #FFFFFF;
+      --border: #E2E8F0;
+      --text: #162C4E;
+      --text-muted: #5A6B84;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow-sm: 0 2px 8px rgba(22, 44, 78, 0.06);
+      --shadow-md: 0 8px 24px rgba(22, 44, 78, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #E8EEF7;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    /* Mobile App Shell */
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      background-color: var(--bg);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 40px rgba(15, 31, 56, 0.14);
+      overflow-x: hidden;
+    }
+
+    /* Top Navigation Bar */
+    .topbar {
+      background: var(--surface);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .topbar-title {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--navy);
+      letter-spacing: 0.02em;
+      line-height: 1.1;
+    }
+
+    .topbar-title span {
+      display: block;
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: var(--cyan);
+      letter-spacing: 0.08em;
+      margin-top: 2px;
+    }
+
+    .badge-ci {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--navy);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 99px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .flag-ci {
+      display: inline-flex;
+      width: 15px;
+      height: 10px;
+      border-radius: 2px;
+      overflow: hidden;
+      border: 1px solid rgba(0,0,0,0.08);
+    }
+    .flag-ci i:nth-child(1) { flex: 1; background: #F77F00; }
+    .flag-ci i:nth-child(2) { flex: 1; background: #FFFFFF; }
+    .flag-ci i:nth-child(3) { flex: 1; background: #009E60; }
+
+    /* Views */
+    .view {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      padding: 20px 18px 28px;
+      animation: fadeSlide 0.28s ease-out;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Typography helpers */
+    h1, h2, h3 {
+      font-family: 'Montserrat', sans-serif;
+      color: var(--navy);
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 15px 20px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.12s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(31, 90, 224, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: #184CC4;
+    }
+
+    .btn-navy {
+      background: var(--navy);
+      color: #FFFFFF;
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--navy);
+      border: 1.5px solid var(--border);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      padding: 10px;
+    }
+
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+    }
+
+    /* HOME VIEW */
+    .hero-logo-box {
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 26px 20px 22px;
+      text-align: center;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+      margin-bottom: 18px;
+    }
+
+    .brand-wordmark {
+      margin-top: 12px;
+    }
+
+    .brand-wordmark .w-sim {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: var(--navy);
+      letter-spacing: 0.06em;
+    }
+
+    .brand-wordmark .w-bepc {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 2.55rem;
+      line-height: 0.98;
+      color: var(--blue);
+      letter-spacing: 0.03em;
+    }
+
+    .brand-wordmark .w-sub {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 0.78rem;
+      color: var(--cyan);
+      letter-spacing: 0.14em;
+      margin-top: 6px;
+    }
+
+    .hero-desc {
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: var(--text-muted);
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .info-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .info-pill strong {
+      display: block;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.05rem;
+      color: var(--navy);
+    }
+
+    .info-pill span {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    .input-group {
+      margin-bottom: 16px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--navy);
+      background: var(--surface);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-field:focus {
+      border-color: var(--blue);
+    }
+
+    .ai-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--blue-light);
+      color: var(--navy);
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.8rem;
+      line-height: 1.45;
+      margin-bottom: 18px;
+    }
+
+    .ai-note svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: var(--blue);
+    }
+
+    /* HUB VIEW (Subject Selection) */
+    .hub-header {
+      margin-bottom: 16px;
+    }
+
+    .hub-header h2 {
+      font-size: 1.15rem;
+      margin-bottom: 4px;
+    }
+
+    .hub-header p {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+
+    .progress-bar-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: var(--bg);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue), var(--cyan));
+      border-radius: 99px;
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    .subject-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .subject-item {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.12s;
+    }
+
+    .subject-item:active {
+      transform: scale(0.99);
+    }
+
+    .subject-item.done {
+      border-color: var(--cyan);
+      background: #FAFEFF;
+    }
+
+    .subject-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .subject-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--blue-light);
+      color: var(--blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .subject-item.done .subject-icon {
+      background: var(--cyan-light);
+      color: var(--cyan);
+    }
+
+    .subject-info h3 {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .subject-info span {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .subject-status {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 99px;
+      background: var(--bg);
+      color: var(--navy);
+      white-space: nowrap;
+    }
+
+    .subject-item.done .subject-status {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    /* AI GENERATION LOADER */
+    .loader-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    .spinner-ring {
+      width: 64px;
+      height: 64px;
+      border: 4px solid var(--blue-light);
+      border-top-color: var(--blue);
+      border-right-color: var(--cyan);
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+      margin-bottom: 22px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loader-box h3 {
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+    }
+
+    .loader-box p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      max-width: 280px;
+      line-height: 1.5;
+    }
+
+    /* EXAM VIEW */
+    .exam-official-banner {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .exam-official-banner .sub-name {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .exam-official-banner .sub-meta {
+      font-size: 0.72rem;
+      color: rgba(255,255,255,0.75);
+      margin-top: 2px;
+    }
+
+    .exam-timer {
+      background: rgba(255,255,255,0.12);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: var(--amber);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .q-step-indicator {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .q-step-dot {
+      flex: 1;
+      height: 5px;
+      border-radius: 99px;
+      background: var(--border);
+      transition: background 0.25s;
+    }
+
+    .q-step-dot.active { background: var(--blue); }
+    .q-step-dot.answered { background: var(--cyan); }
+
+    .question-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+
+    .q-topic-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--cyan);
+      background: var(--cyan-light);
+      padding: 4px 9px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    .q-context {
+      background: var(--bg);
+      border-left: 3px solid var(--blue);
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: var(--navy);
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 12px;
+    }
+
+    .q-text {
+      font-size: 0.96rem;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--navy);
+      margin-bottom: 16px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      color: var(--navy);
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      transition: all 0.15s ease;
+    }
+
+    .option-btn .opt-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 0.76rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--navy);
+    }
+
+    .option-btn.selected {
+      background: var(--blue-light);
+      border-color: var(--blue);
+      font-weight: 600;
+    }
+
+    .option-btn.selected .opt-letter {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #FFFFFF;
+    }
+
+    .exam-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    /* RESULTS VIEW */
+    .verdict-card {
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 22px 18px;
+      text-align: center;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+      margin-bottom: 16px;
+    }
+
+    .gauge-wrap {
+      position: relative;
+      width: 210px;
+      margin: 0 auto 8px;
+    }
+
+    .score-readout {
+      margin-top: -18px;
+      margin-bottom: 14px;
+    }
+
+    .score-readout .avg-num {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 2.3rem;
+      color: var(--navy);
+      line-height: 1;
+    }
+
+    .score-readout .avg-den {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .score-readout .pts-total {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .verdict-banner {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+    }
+
+    .verdict-banner.admitted {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid rgba(16, 138, 85, 0.25);
+    }
+
+    .verdict-banner.failed {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid rgba(209, 52, 56, 0.25);
+    }
+
+    .verdict-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .section-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin: 18px 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .grade-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+
+    .grade-row:last-child {
+      border-bottom: none;
+    }
+
+    .grade-row-left strong {
+      display: block;
+      color: var(--navy);
+      font-weight: 700;
+    }
+
+    .grade-row-left span {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .grade-pill {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .grade-pill.good { background: var(--success-bg); color: var(--success); }
+    .grade-pill.mid { background: var(--amber-light); color: #B87209; }
+    .grade-pill.low { background: var(--danger-bg); color: var(--danger); }
+
+    .diag-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .diag-item {
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .diag-item.strength {
+      border-left: 4px solid var(--success);
+    }
+
+    .diag-item.weakness {
+      border-left: 4px solid var(--danger);
+    }
+
+    .diag-item.plan {
+      border-left: 4px solid var(--amber);
+      background: #FFFCF6;
+    }
+
+    .diag-item h4 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+
+    .diag-item p {
+      font-size: 0.8rem;
+      line-height: 1.48;
+      color: var(--text-muted);
+    }
+
+    .diag-tag {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 5px;
+    }
+
+    .diag-item.strength .diag-tag { color: var(--success); }
+    .diag-item.weakness .diag-tag { color: var(--danger); }
+    .diag-item.plan .diag-tag { color: #B87209; }
+
+    .footer-spacer {
+      height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <!-- Mini SVG Logo -->
+        <svg width="32" height="32" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+          <path d="M60 12L108 30L60 48L12 30L60 12Z" fill="#1F5AE0" stroke="#162C4E" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M60 12L108 30L60 48V12Z" fill="#162C4E" opacity="0.35"/>
+          <rect x="33" y="42" width="54" height="66" rx="9" fill="#FFFFFF" stroke="#162C4E" stroke-width="6"/>
+          <path d="M40 76A20 20 0 0 1 51 58" stroke="#1F5AE0" stroke-width="6" stroke-linecap="round"/>
+          <path d="M54 56A20 20 0 0 1 68 56" stroke="#15A4C2" stroke-width="6" stroke-linecap="round"/>
+          <path d="M71 58A20 20 0 0 1 80 76" stroke="#F5A623" stroke-width="6" stroke-linecap="round"/>
+          <line x1="60" y1="78" x2="73" y2="63" stroke="#162C4E" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="60" cy="78" r="4.5" fill="#162C4E"/>
+        </svg>
+        <div class="topbar-title">
+          SIMULATEUR BEPC
+          <span>BREVET DES COLLÈGES</span>
+        </div>
+      </div>
+      <div class="badge-ci">
+        <span class="flag-ci"><i></i><i></i><i></i></span>
+        Programme CI
+      </div>
+    </header>
+
+    <!-- VIEW 1: ACCUEIL -->
+    <section id="view-home" class="view active">
+      <div class="hero-logo-box">
+        <!-- Main Brand Logo faithful to visual identity -->
+        <svg width="132" height="128" viewBox="0 0 160 155" fill="none" aria-label="Logo Simulateur BEPC">
+          <!-- Graduation cap top -->
+          <path d="M80 10L148 36L80 60L12 36L80 10Z" fill="#1F5AE0" stroke="#162C4E" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M80 10L148 36L80 60V10Z" fill="#162C4E" opacity="0.45"/>
+          <!-- Cap base over phone -->
+          <path d="M46 47V64C46 64 62 72 80 78C98 72 114 64 114 64V47L80 60L46 47Z" fill="#1F5AE0" stroke="#162C4E" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M80 60L114 47V64C114 64 98 72 80 78V60Z" fill="#162C4E" opacity="0.42"/>
+          <!-- Tassel -->
+          <path d="M77 33L33 46V67" stroke="#F5A623" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="80" cy="33" r="4.5" fill="#162C4E"/>
+          <circle cx="33" cy="69" r="5" fill="#F5A623" stroke="#162C4E" stroke-width="3"/>
+          <path d="M29 74L26 92H40L37 74H29Z" fill="#F5A623" stroke="#162C4E" stroke-width="3" stroke-linejoin="round"/>
+          <!-- Smartphone body -->
+          <path d="M45 62V136C45 142.6 50.4 148 57 148H103C109.6 148 115 142.6 115 136V62" fill="#FFFFFF" stroke="#162C4E" stroke-width="6" stroke-linecap="round"/>
+          <rect x="45" y="128" width="70" height="20" rx="6" fill="#162C4E"/>
+          <rect x="72" y="136" width="16" height="4" rx="2" fill="#6F86A6"/>
+          <!-- Speedometer inside screen -->
+          <path d="M56 108A24 24 0 0 1 63 91" stroke="#1F5AE0" stroke-width="8" stroke-linecap="butt"/>
+          <path d="M65 89A24 24 0 0 1 79 84" stroke="#15A4C2" stroke-width="8" stroke-linecap="butt"/>
+          <path d="M82 84A24 24 0 0 1 97 90" stroke="#F5A623" stroke-width="8" stroke-linecap="butt"/>
+          <path d="M99 92A24 24 0 0 1 104 108" stroke="#F2991F" stroke-width="8" stroke-linecap="butt"/>
+          <!-- Needle -->
+          <line x1="80" y1="108" x2="97" y2="91" stroke="#162C4E" stroke-width="4.5" stroke-linecap="round"/>
+          <circle cx="80" cy="108" r="6" fill="#FFFFFF" stroke="#162C4E" stroke-width="4"/>
+        </svg>
+
+        <div class="brand-wordmark">
+          <div class="w-sim">SIMULATEUR</div>
+          <div class="w-bepc">BEPC</div>
+          <div class="w-sub">BREVET DES COLLÈGES</div>
+        </div>
+
+        <p class="hero-desc">
+          Passe les épreuves du BEPC comme le jour J sur ton téléphone. Des sujets générés par IA selon le programme officiel de 3ème en Côte d'Ivoire, suivis d'un diagnostic complet.
+        </p>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-pill">
+          <strong>7</strong>
+          <span>Épreuves</span>
+        </div>
+        <div class="info-pill">
+          <strong>Coeff. 15</strong>
+          <span>Barème CI</span>
+        </div>
+        <div class="info-pill">
+          <strong>10 / 20</strong>
+          <span>Seuil d'admission</span>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="student-name">Nom ou prénom du candidat</label>
+        <input id="student-name" type="text" class="input-field" placeholder="Ex : Kouassi Aya" maxlength="35" />
+      </div>
+
+      <div class="ai-note">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/>
+        </svg>
+        <div>
+          <strong>Moteur IA Programme Ivoirien :</strong> chaque épreuve est générée dynamiquement à partir des chapitres clés de 3ème et analyse tes erreurs pour cibler tes révisions.
+        </div>
+      </div>
+
+      <button id="btn-start-sim" class="btn btn-primary">
+        Lancer la simulation BEPC
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+        </svg>
+      </button>
+    </section>
+
+    <!-- VIEW 2: HUB DES ÉPREUVES -->
+    <section id="view-hub" class="view">
+      <div class="hub-header">
+        <h2 id="hub-greeting">Session d'examen</h2>
+        <p>Complète chaque épreuve virtuelle pour obtenir ton verdict d'admission.</p>
+      </div>
+
+      <div class="progress-bar-wrap">
+        <div class="progress-meta">
+          <span>Progression des épreuves</span>
+          <span id="hub-progress-text">0 / 7 terminées</span>
+        </div>
+        <div class="progress-track">
+          <div id="hub-progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div id="subject-list" class="subject-list"></div>
+
+      <button id="btn-finish-all" class="btn btn-primary" disabled>
+        Calculer mon résultat BEPC
+      </button>
+
+      <button id="btn-quick-demo" class="btn btn-ghost" style="margin-top: 8px;">
+        Simulation rapide : compléter les épreuves restantes automatiquement
+      </button>
+    </section>
+
+    <!-- VIEW 3: CHARGEMENT IA -->
+    <section id="view-loading" class="view">
+      <div class="loader-box">
+        <div class="spinner-ring"></div>
+        <h3 id="loader-title">Génération de l'épreuve par IA...</h3>
+        <p id="loader-desc">Sélection des exercices conformes au programme de 3ème (Côte d'Ivoire) et calibrage du barème officiel.</p>
+      </div>
+    </section>
+
+    <!-- VIEW 4: PASSATION D'UNE ÉPREUVE -->
+    <section id="view-exam" class="view">
+      <div class="exam-official-banner">
+        <div>
+          <div id="exam-subject-name" class="sub-name">Mathématiques</div>
+          <div id="exam-subject-meta" class="sub-meta">Coefficient 3 — Programme 3ème CI</div>
+        </div>
+        <div class="exam-timer">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+          <span id="exam-timer-val">05:00</span>
+        </div>
+      </div>
+
+      <div id="q-step-indicator" class="q-step-indicator"></div>
+
+      <div class="question-card">
+        <span id="q-topic-tag" class="q-topic-tag">Chapitre</span>
+        <div id="q-context" class="q-context" style="display:none;"></div>
+        <div id="q-text" class="q-text"></div>
+        <div id="options-list" class="options-list"></div>
+      </div>
+
+      <div class="exam-actions">
+        <button id="btn-prev-q" class="btn btn-outline" style="flex: 1;">Précédent</button>
+        <button id="btn-next-q" class="btn btn-primary" style="flex: 2;" disabled>Suivant</button>
+      </div>
+    </section>
+
+    <!-- VIEW 5: RÉSULTATS ET DIAGNOSTIC IA -->
+    <section id="view-results" class="view">
+      <div class="verdict-card">
+        <div class="gauge-wrap">
+          <svg viewBox="0 0 220 125" width="210" height="120" aria-label="Jauge de moyenne">
+            <!-- Background track -->
+            <path d="M 25 110 A 85 85 0 0 1 195 110" fill="none" stroke="#E2E8F0" stroke-width="18" stroke-linecap="round"/>
+            <!-- Blue, Cyan, Amber segments -->
+            <path d="M 25 110 A 85 85 0 0 1 68 37" fill="none" stroke="#1F5AE0" stroke-width="18" stroke-linecap="butt"/>
+            <path d="M 72 34 A 85 85 0 0 1 138 30" fill="none" stroke="#15A4C2" stroke-width="18" stroke-linecap="butt"/>
+            <path d="M 142 32 A 85 85 0 0 1 195 110" fill="none" stroke="#F5A623" stroke-width="18" stroke-linecap="butt"/>
+            <!-- Threshold tick at 10/20 (top center = -90deg) -->
+            <line x1="110" y1="12" x2="110" y2="38" stroke="#162C4E" stroke-width="3"/>
+            <!-- Dynamic needle -->
+            <g id="result-needle" transform="rotate(-90 110 110)">
+              <line x1="110" y1="110" x2="110" y2="38" stroke="#162C4E" stroke-width="5" stroke-linecap="round"/>
+            </g>
+            <circle cx="110" cy="110" r="9" fill="#FFFFFF" stroke="#162C4E" stroke-width="5"/>
+          </svg>
+        </div>
+
+        <div class="score-readout">
+          <span id="res-avg" class="avg-num">00.00</span><span class="avg-den"> / 20</span>
+          <div id="res-points" class="pts-total">Total pondéré : 0 / 300 points</div>
+        </div>
+
+        <div id="res-verdict-banner" class="verdict-banner admitted">
+          ADMIS AU BEPC
+        </div>
+        <p id="res-verdict-sub" class="verdict-sub"></p>
+      </div>
+
+      <h3 class="section-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F5AE0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="3"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="12" y2="17"/>
+        </svg>
+        Relevé de notes par matière
+      </h3>
+      <div id="res-grades-card" class="card"></div>
+
+      <h3 class="section-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#108A55" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+        Tes points forts et tes points faibles
+      </h3>
+      <div id="res-sw-list" class="diag-list"></div>
+
+      <h3 class="section-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5A623" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        Ce sur quoi tu dois travailler et pourquoi
+      </h3>
+      <div id="res-plan-list" class="diag-list"></div>
+
+      <div class="footer-spacer"></div>
+      <button id="btn-restart" class="btn btn-navy">
+        Lancer une nouvelle simulation
+      </button>
+    </section>
+  </div>
+
+  <script>
+    // Base de données pédagogique conforme au programme ivoirien de 3ème (BEPC)
+    // Chaque matière possède une banque de questions permettant à l'IA simulée de générer un sujet varié.
+    const SUBJECTS_DB = [
+      {
+        id: 'maths',
+        name: 'Mathématiques',
+        coeff: 3,
+        durationSec: 420,
+        icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19L20 5"/><path d="M4 5h6v6"/><circle cx="16.5" cy="16.5" r="3.5"/></svg>',
+        whyImportant: 'Matière à coefficient 3 (le plus élevé avec le Français). Chaque point gagné en Mathématiques rapporte 3 points au total général.',
+        bank: [
+          {
+            topic: 'Théorème de Thalès',
+            context: 'Dans un triangle ABC, M appartient au segment [AB] et N appartient au segment [AC] tels que (MN) // (BC). On donne AM = 4 cm, AB = 10 cm et BC = 15 cm.',
+            q: 'Quelle est la longueur du segment [MN] ?',
+            options: ['6 cm', '5 cm', '7,5 cm', '37,5 cm'],
+            correct: 0,
+            remediation: 'La propriété de Thalès donne AM/AB = MN/BC, soit 4/10 = MN/15, donc MN = 6 cm. Révise la proportionnalité des longueurs dans les configurations de Thalès.'
+          },
+          {
+            topic: 'Calcul littéral et Racines carrées',
+            context: 'On considère l\'expression A = √75 - 2√12 + √27.',
+            q: 'Quelle est l\'écriture simplifiée de A sous la forme a√3 ?',
+            options: ['4√3', '8√3', '2√3', '6√3'],
+            correct: 0,
+            remediation: '√75 = 5√3, 2√12 = 4√3 et √27 = 3√3, donc A = (5 - 4 + 3)√3 = 4√3. Travaille la décomposition des nombres sous le radical.'
+          },
+          {
+            topic: 'Équations et Inéquations',
+            context: 'Résous dans ℝ l\'équation (2x - 6)(x + 5) = 0.',
+            q: 'Quel est l\'ensemble des solutions S ?',
+            options: ['S = {-5 ; 3}', 'S = {5 ; -3}', 'S = {-6 ; 5}', 'S = {3 ; 5}'],
+            correct: 0,
+            remediation: 'Un produit de facteurs est nul si l\'un au moins des facteurs est nul : 2x - 6 = 0 donne x = 3 et x + 5 = 0 donne x = -5.'
+          },
+          {
+            topic: 'Trigonométrie dans le triangle rectangle',
+            context: 'EFG est un triangle rectangle en E tel que EF = 6 cm et FG = 10 cm.',
+            q: 'Quelle est la valeur de cos(EFG) ?',
+            options: ['0,6', '0,8', '1,66', '0,75'],
+            correct: 0,
+            remediation: 'Le cosinus d\'un angle aigu vaut (côté adjacent) / (hypoténuse) = EF / FG = 6 / 10 = 0,6. Mémorise les formules trigonométriques de base.'
+          }
+        ]
+      },
+      {
+        id: 'francais',
+        name: 'Français (Comp. & Orth.)',
+        coeff: 3,
+        durationSec: 420,
+        icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+        whyImportant: 'L\'ensemble Français (Composition et Orthographe) pèse coefficient 3. Une bonne maîtrise de la langue évite les points perdus en rédaction.',
+        bank: [
+          {
+            topic: 'Figures de style',
+            context: 'Extrait : « L\'école est le flambeau qui éclaire la marche d\'une nation vers son avenir. »',
+            q: 'Quelle figure de style est employée dans cette phrase ?',
+            options: ['Une métaphore', 'Une comparaison', 'Une antithèse', 'Une hyperbole'],
+            correct: 0,
+            remediation: 'L\'école est assimilée directement au « flambeau » sans outil de comparaison (comme, tel que) : c\'est une métaphore. Révise les procédés littéraires du commentaire de texte.'
+          },
+          {
+            topic: 'Orthographe et Accords',
+            context: 'Complète correctement : « Les feuilles d\'exercices que le professeur nous a ... étaient bien ... »',
+            q: 'Quelle graphie est correcte ?',
+            options: ['distribuées / rédigées', 'distribué / rédigées', 'distribuées / rédigé', 'distribué / rédigé'],
+            correct: 0,
+            remediation: 'Avec l\'auxiliaire avoir, « distribuées » s\'accorde avec le COD « que » (= les feuilles, féminin pluriel) placé avant le verbe. Révise les accords du participe passé.'
+          },
+          {
+            topic: 'Texte argumentatif (Connecteurs)',
+            context: 'Dans un devoir de composition française, tu veux introduire une idée opposée à la thèse précédente.',
+            q: 'Quel connecteur logique exprime l\'opposition ?',
+            options: ['Toutefois', 'En effet', 'Par conséquent', 'D\'ailleurs'],
+            correct: 0,
+            remediation: '« Toutefois » marque l\'opposition/concession, tandis que « Par conséquent » marque la conséquence et « En effet » l\'explication.'
+          },
+          {
+            topic: 'Analyse grammaticale',
+            context: 'Phrase : « Bien qu\'il pleuve abondamment, les élèves se rendent au collège. »',
+            q: 'Quelle est la fonction de la proposition « Bien qu\'il pleuve abondamment » ?',
+            options: ['Subordonnée circonstancielle de concession', 'Subordonnée circonstancielle de cause', 'Subordonnée relative', 'Subordonnée complétive'],
+            correct: 0,
+            remediation: 'La locution « Bien que » suivie du subjonctif introduit toujours une proposition circonstancielle de concession (opposition).'
+          }
+        ]
+      },
+      {
+        id: 'pc',
+        name: 'Physique-Chimie',
+        coeff: 2,
+        durationSec: 300,
+        icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 3h6"/><path d="M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/></svg>',
+        whyImportant: 'Épreuve très structurée au BEPC ivoirien (coeff. 2) où les calculs de lois physiques et les équations-bilans rapportent rapidement des points.',
+        bank: [
+          {
+            topic: 'Électricité : Loi d\'Ohm',
+            context: 'Un conducteur ohmique de résistance R = 50 Ω est traversé par un courant d\'intensité I = 0,2 A.',
+            q: 'Quelle est la tension U aux bornes de ce conducteur ?',
+            options: ['10 V', '250 V', '5 V', '0,004 V'],
+            correct: 0,
+            remediation: 'D\'après la loi d\'Ohm, U = R × I = 50 × 0,2 = 10 V. Revois les conversions d\'unités (mA en A) et les formules P = U × I.'
+          },
+          {
+            topic: 'Chimie : Électrolyse de l\'eau',
+            context: 'Lors de l\'électrolyse de l\'eau, on recueille 20 cm³ de gaz à la cathode.',
+            q: 'Quel gaz se forme à la cathode et quel volume de dioxygène obtient-on à l\'anode ?',
+            options: ['Dihydrogène (20 cm³) et 10 cm³ de dioxygène', 'Dioxygène (20 cm³) et 40 cm³ de dihydrogène', 'Dihydrogène (20 cm³) et 40 cm³ de dioxygène', 'Dioxyde de carbone et 10 cm³ de dihydrogène'],
+            correct: 0,
+            remediation: 'L\'équation-bilan 2 H₂O -> 2 H₂ + O₂ montre que le volume de dihydrogène (à la cathode) est le double de celui du dioxygène (à l\'anode).'
+          },
+          {
+            topic: 'Mécanique : Poids et Masse',
+            context: 'Un objet a une masse m = 5 kg. On prendra l\'intensité de la pesanteur g = 10 N/kg.',
+            q: 'Quelle est la valeur de son poids P ?',
+            options: ['50 N', '5 N', '0,5 N', '50 kg'],
+            correct: 0,
+            remediation: 'La relation entre poids et masse est P = m × g = 5 × 10 = 50 N. Ne confonds pas la masse (en kg) et le poids (en Newton).'
+          },
+          {
+            topic: 'Optique : Lentilles convergentes',
+            context: 'Une lentille convergente a une distance focale f = 20 cm (soit 0,2 m).',
+            q: 'Quelle est sa vergence C ?',
+            options: ['5 δ (dioptries)', '20 δ (dioptries)', '0,05 δ (dioptries)', '2 δ (dioptries)'],
+            correct: 0,
+            remediation: 'La vergence C = 1 / f avec f obligatoirement en mètres : C = 1 / 0,2 = 5 δ. Pense toujours à convertir les cm en m.'
+          }
+        ]
+      },
+      {
+        id: 'svt',
+        name: 'SVT',
+        coeff: 2,
+        durationSec: 300,
+        icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>',
+        whyImportant: 'La SVT (coeff. 2) évalue la compréhension de schémas, l\'hygiène alimentaire, la circulation sanguine et l\'étude des sols ivoiriens.',
+        bank: [
+          {
+            topic: 'Digestion et Enzymes',
+            context: 'Dans le tube digestif, les grosses molécules alimentaires sont transformées en nutriments.',
+            q: 'Quel est le produit final de la digestion de l\'amidon ?',
+            options: ['Le glucose', 'Les acides aminés', 'Les acides gras', 'Le glycérol'],
+            correct: 0,
+            remediation: 'L\'amidon (glucide complexe) est transformé en maltose puis en glucose. Les protéines donnent des acides aminés et les lipides des acides gras + glycérol.'
+          },
+          {
+            topic: 'Circulation sanguine',
+            context: 'Le sang assure le transport du dioxygène des poumons vers les organes.',
+            q: 'Quel constituant du sang fixe et transporte principalement le dioxygène ?',
+            options: ['Les hématies (globules rouges)', 'Les leucocytes (globules blancs)', 'Les plaquettes sanguines', 'Le plasma uniquement'],
+            correct: 0,
+            remediation: 'L\'hémoglobine contenue dans les hématies fixe le dioxygène. Les leucocytes assurent la défense de l\'organisme et les plaquettes la coagulation.'
+          },
+          {
+            topic: 'Géologie : Sols de Côte d\'Ivoire',
+            context: 'Les sols ferralitiques occupent une grande partie du sud forestier de la Côte d\'Ivoire.',
+            q: 'Quelle pratique agricole protège efficacement un sol en pente contre l\'érosion hydrique ?',
+            options: ['La culture en terrasses et le reboisement', 'Le brûlis systématique avant chaque semis', 'Le labour dans le sens de la pente', 'La suppression totale du couvert végétal'],
+            correct: 0,
+            remediation: 'La culture en terrasses (ou suivant les courbes de niveau) et le couvert végétal freinent le ruissellement et protègent la couche fertile du sol.'
+          },
+          {
+            topic: 'Prévention et Immunité (VIH)',
+            context: 'Le VIH fragilise progressivement le système immunitaire humain.',
+            q: 'Quelles cellules du système immunitaire sont ciblées par le VIH ?',
+            options: ['Les lymphocytes T4', 'Les globules rouges', 'Les neurones moteurs', 'Les cellules hépatiques'],
+            correct: 0,
+            remediation: 'Le VIH détruit progressivement les lymphocytes T4 (LT4), ce qui affaiblit les défenses immunitaires et expose aux maladies opportunistes.'
+          }
+        ]
+      },
+      {
+        id: 'hg',
+        name: 'Histoire-Géographie',
+        coeff: 2,
+        durationSec: 300,
+        icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+        whyImportant: 'Histoire de la Côte d\'Ivoire et géographie économique nationale sont des classiques incontournables au BEPC (coeff. 2).',
+        bank: [
+          {
+            topic: 'Décolonisation de la Côte d\'Ivoire',
+            context: 'Le processus d\'émancipation politique de la Côte d\'Ivoire s\'est accéléré après 1945 avec le PDCI-RDA.',
+            q: 'À quelle date précise la Côte d\'Ivoire a-t-elle proclamé son indépendance ?',
+            options: ['Le 7 août 1960', 'Le 4 décembre 1958', 'Le 9 avril 1946', 'Le 15 octobre 1950'],
+            correct: 0,
+            remediation: 'La République de Côte d\'Ivoire a été proclamée le 4 décembre 1958, et l\'indépendance officielle a été proclamée le 7 août 1960 par Félix Houphouët-Boigny.'
+          },
+          {
+            topic: 'Économie ivoirienne',
+            context: 'L\'agriculture d\'exportation constitue un pilier historique de l\'économie de la Côte d\'Ivoire.',
+            q: 'Pour quelle production agricole la Côte d\'Ivoire occupe-t-elle le premier rang mondial ?',
+            options: ['Le cacao', 'Le café arabica', 'Le coton', 'Le blé'],
+            correct: 0,
+            remediation: 'La Côte d\'Ivoire est le premier producteur mondial de cacao (fèves), exporté principalement via les ports autonomes d\'Abidjan et de San-Pédro.'
+          },
+          {
+            topic: 'Seconde Guerre mondiale et Afrique',
+            context: 'De nombreux Africains ont participé à la libération de l\'Europe entre 1939 et 1945.',
+            q: 'Quelle conférence de 1944 a ouvert la voie aux premières réformes dans les colonies françaises d\'Afrique ?',
+            options: ['La Conférence de Brazzaville', 'La Conférence de Berlin', 'La Conférence de Bandung', 'La Conférence de Yalta'],
+            correct: 0,
+            remediation: 'La Conférence de Brazzaville (janvier-février 1944), convoquée par le général de Gaulle, a posé les bases de la suppression du travail forcé et de l\'indigénat.'
+          },
+          {
+            topic: 'Atouts physiques et Ports de CI',
+            context: 'Le commerce extérieur ivoirien s\'appuie sur deux grandes infrastructures portuaires.',
+            q: 'Quels sont les deux ports maritimes autonomes de la Côte d\'Ivoire ?',
+            options: ['Abidjan et San-Pédro', 'Abidjan et Grand-Bassam', 'San-Pédro et Sassandra', 'Bouaké et Korhogo'],
+            correct: 0,
+            remediation: 'Le Port Autonome d\'Abidjan (ouvert par le canal de Vridi en 1950) et le Port Autonome de San-Pédro assurent l\'essentiel des échanges maritimes.'
+          }
+        ]
+      },
+      {
+        id: 'anglais',
+        name: 'Anglais',
+        coeff: 2,
+        durationSec: 300,
+        icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+        whyImportant: 'L\'épreuve d\'Anglais (écrit + oral, regroupée ici coeff. 2) récompense la maîtrise des temps grammaticaux et la compréhension de textes.',
+        bank: [
+          {
+            topic: 'Grammar : Past Simple vs Present Perfect',
+            context: 'Complete the sentence: "Amina ... to Yamoussoukro two years ago."',
+            q: 'Choose the correct verb form:',
+            options: ['went', 'has gone', 'goes', 'will go'],
+            correct: 0,
+            remediation: 'L\'indicateur de temps passé révolu « two years ago » impose l\'emploi du Past Simple (Prétérit) : « went ».'
+          },
+          {
+            topic: 'Conditionals (Type 1)',
+            context: 'Complete the sentence: "If students revise regularly, they ... pass the BEPC exam."',
+            q: 'Choose the right modal:',
+            options: ['will', 'would', 'did', 'were'],
+            correct: 0,
+            remediation: 'Dans le conditionnel de type 1 (If + Present Simple), la proposition principale utilise « will + base verbale ».'
+          },
+          {
+            topic: 'Vocabulary : Environment',
+            context: 'Deforestation destroys wildlife habitats and increases soil erosion in rural areas.',
+            q: 'What is the best synonym for "protecting the forest" in this context?',
+            options: ['Reforestation', 'Pollution', 'Flooding', 'Urbanization'],
+            correct: 0,
+            remediation: '« Reforestation » désigne le reboisement, action clé étudiée dans l\'unité sur la protection de l\'environnement en 3ème.'
+          }
+        ]
+      },
+      {
+        id: 'edhc',
+        name: 'EDHC',
+        coeff: 1,
+        durationSec: 240,
+        icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+        whyImportant: 'Même avec un coefficient 1, l\'EDHC est une matière stratégique pour gagner facilement des points bonus au-dessus de 15/20.',
+        bank: [
+          {
+            topic: 'Institutions de la République',
+            context: 'La Constitution de la République de Côte d\'Ivoire organise la séparation des pouvoirs.',
+            q: 'Quel organe est chargé de voter les lois et de contrôler l\'action du gouvernement ?',
+            options: ['Le Parlement (Assemblée nationale et Sénat)', 'Le Conseil Constitutionnel', 'La Cour de Cassation', 'La Mairie'],
+            correct: 0,
+            remediation: 'Le pouvoir législatif est exercé par le Parlement composé de l\'Assemblée nationale et du Sénat. Révise les trois pouvoirs (exécutif, législatif, judiciaire).'
+          },
+          {
+            topic: 'Civisme fiscal et Bien public',
+            context: 'L\'État construit des écoles, des hôpitaux et des routes grâce au budget national.',
+            q: 'Quel acte citoyen permet principalement de financer ces infrastructures publiques ?',
+            options: ['Le paiement régulier des impôts et taxes', 'Le refus de payer les factures d\'eau', 'La dégradation des biens publics', 'Le travail informel sans déclaration'],
+            correct: 0,
+            remediation: 'L\'impôt est une contribution citoyenne obligatoire qui finance les services publics (éducation, santé, sécurité, routes).'
+          },
+          {
+            topic: 'Droits de l\'Enfant',
+            context: 'La Convention relative aux droits de l\'enfant protège chaque mineur.',
+            q: 'Parmi ces propositions, laquelle constitue un droit fondamental de l\'enfant ?',
+            options: ['Le droit à l\'éducation et à la santé', 'L\'obligation d\'exercer un travail dangereux', 'L\'interdiction d\'avoir un extrait de naissance', 'L\'exclusion scolaire'],
+            correct: 0,
+            remediation: 'Tout enfant a droit à une identité (extrait de naissance), à l\'éducation, à la santé et à la protection contre toute forme d\'exploitation.'
+          }
+        ]
+      }
+    ];
+
+    // État global de la simulation
+    const state = {
+      studentName: 'Candidat',
+      exams: {},        // { subjectId: { questions: [], answers: [], score20: number, completed: boolean, details: [] } }
+      activeSubjectId: null,
+      currentQIdx: 0,
+      timerInterval: null,
+      remainingSec: 0
+    };
+
+    // Éléments DOM
+    const views = {
+      home: document.getElementById('view-home'),
+      hub: document.getElementById('view-hub'),
+      loading: document.getElementById('view-loading'),
+      exam: document.getElementById('view-exam'),
+      results: document.getElementById('view-results')
+    };
+
+    function showView(viewKey) {
+      Object.values(views).forEach(v => v.classList.remove('active'));
+      views[viewKey].classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Mélange Fisher-Yates et génération de sujet "IA" avec options mélangées
+    function generateAIEpreuve(subject) {
+      const shuffledQuestions = [...subject.bank].sort(() => Math.random() - 0.5);
+      // Prendre 3 questions par épreuve pour un test fluide sur mobile
+      const selected = shuffledQuestions.slice(0, 3).map(item => {
+        const indexedOptions = item.options.map((text, idx) => ({ text, isCorrect: idx === item.correct }));
+        indexedOptions.sort(() => Math.random() - 0.5);
+        return {
+          topic: item.topic,
+          context: item.context,
+          q: item.q,
+          options: indexedOptions.map(o => o.text),
+          correctIdx: indexedOptions.findIndex(o => o.isCorrect),
+          remediation: item.remediation
+        };
+      });
+
+      return {
+        questions: selected,
+        answers: new Array(selected.length).fill(null),
+        completed: false,
+        score20: 0
+      };
+    }
+
+    // Démarrage de la simulation
+    document.getElementById('btn-start-sim').addEventListener('click', () => {
+      const nameVal = document.getElementById('student-name').value.trim();
+      state.studentName = nameVal || 'Candidat';
+      state.exams = {};
+      SUBJECTS_DB.forEach(subj => {
+        state.exams[subj.id] = generateAIEpreuve(subj);
+      });
+      renderHub();
+      showView('hub');
+    });
+
+    // Affichage du Hub des épreuves
+    function renderHub() {
+      document.getElementById('hub-greeting').textContent = `Session BEPC — ${state.studentName}`;
+      const listEl = document.getElementById('subject-list');
+      listEl.innerHTML = '';
+
+      let doneCount = 0;
+      SUBJECTS_DB.forEach(subj => {
+        const exam = state.exams[subj.id];
+        if (exam.completed) doneCount++;
+
+        const item = document.createElement('div');
+        item.className = `subject-item ${exam.completed ? 'done' : ''}`;
+        item.innerHTML = `
+          <div class="subject-left">
+            <div class="subject-icon">${subj.icon}</div>
+            <div class="subject-info">
+              <h3>${subj.name}</h3>
+              <span>Coefficient ${subj.coeff} — ${exam.questions.length} exercices IA</span>
+            </div>
+          </div>
+          <div class="subject-status">
+            ${exam.completed ? `${exam.score20.toFixed(1)} / 20` : 'Commencer'}
+          </div>
+        `;
+        item.addEventListener('click', () => startSubjectExam(subj.id));
+        listEl.appendChild(item);
+      });
+
+      const total = SUBJECTS_DB.length;
+      document.getElementById('hub-progress-text').textContent = `${doneCount} / ${total} terminées`;
+      document.getElementById('hub-progress-fill').style.width = `${(doneCount / total) * 100}%`;
+
+      const finishBtn = document.getElementById('btn-finish-all');
+      finishBtn.disabled = doneCount < total;
+      document.getElementById('btn-quick-demo').style.display = doneCount < total ? 'inline-flex' : 'none';
+    }
+
+    // Lancement d'une épreuve avec animation de génération IA
+    function startSubjectExam(subjectId) {
+      const subj = SUBJECTS_DB.find(s => s.id === subjectId);
+      state.activeSubjectId = subjectId;
+      state.currentQIdx = 0;
+
+      // Si l'élève reclique sur une matière déjà faite, on régénère un nouveau sujet IA pour s'entraîner
+      if (state.exams[subjectId].completed) {
+        state.exams[subjectId] = generateAIEpreuve(subj);
+      }
+
+      document.getElementById('loader-title').textContent = `Génération : ${subj.name}`;
+      document.getElementById('loader-desc').textContent = `L'IA assemble une épreuve inédite basée sur le programme ivoirien de 3ème (Coeff. ${subj.coeff}).`;
+      showView('loading');
+
+      setTimeout(() => {
+        beginExamView(subj);
+      }, 900);
+    }
+
+    function beginExamView(subj) {
+      clearInterval(state.timerInterval);
+      state.remainingSec = subj.durationSec;
+      updateTimerDisplay();
+      state.timerInterval = setInterval(() => {
+        state.remainingSec--;
+        updateTimerDisplay();
+        if (state.remainingSec <= 0) {
+          clearInterval(state.timerInterval);
+          submitCurrentSubject();
+        }
+      }, 1000);
+
+      document.getElementById('exam-subject-name').textContent = subj.name;
+      document.getElementById('exam-subject-meta').textContent = `Coefficient ${subj.coeff} — Programme 3ème CI`;
+
+      renderQuestion();
+      showView('exam');
+    }
+
+    function updateTimerDisplay() {
+      const mins = String(Math.floor(Math.max(0, state.remainingSec) / 60)).padStart(2, '0');
+      const secs = String(Math.max(0, state.remainingSec) % 60).padStart(2, '0');
+      document.getElementById('exam-timer-val').textContent = `${mins}:${secs}`;
+    }
+
+    function renderQuestion() {
+      const exam = state.exams[state.activeSubjectId];
+      const qObj = exam.questions[state.currentQIdx];
+      const selectedAns = exam.answers[state.currentQIdx];
+
+      // Stepper
+      const stepper = document.getElementById('q-step-indicator');
+      stepper.innerHTML = '';
+      exam.questions.forEach((_, idx) => {
+        const dot = document.createElement('div');
+        dot.className = 'q-step-dot';
+        if (idx === state.currentQIdx) dot.classList.add('active');
+        else if (exam.answers[idx] !== null) dot.classList.add('answered');
+        stepper.appendChild(dot);
+      });
+
+      document.getElementById('q-topic-tag').textContent = `Question ${state.currentQIdx + 1}/${exam.questions.length} — ${qObj.topic}`;
+
+      const ctxEl = document.getElementById('q-context');
+      if (qObj.context) {
+        ctxEl.textContent = qObj.context;
+        ctxEl.style.display = 'block';
+      } else {
+        ctxEl.style.display = 'none';
+      }
+
+      document.getElementById('q-text').textContent = qObj.q;
+
+      const optsEl = document.getElementById('options-list');
+      optsEl.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+
+      qObj.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `option-btn ${selectedAns === idx ? 'selected' : ''}`;
+        btn.innerHTML = `
+          <span class="opt-letter">${letters[idx]}</span>
+          <span>${optText}</span>
+        `;
+        btn.addEventListener('click', () => {
+          exam.answers[state.currentQIdx] = idx;
+          renderQuestion();
+        });
+        optsEl.appendChild(btn);
+      });
+
+      const prevBtn = document.getElementById('btn-prev-q');
+      const nextBtn = document.getElementById('btn-next-q');
+
+      prevBtn.disabled = state.currentQIdx === 0;
+      nextBtn.disabled = selectedAns === null;
+      nextBtn.textContent = state.currentQIdx === exam.questions.length - 1 ? 'Valider l\'épreuve' : 'Suivant';
+    }
+
+    document.getElementById('btn-prev-q').addEventListener('click', () => {
+      if (state.currentQIdx > 0) {
+        state.currentQIdx--;
+        renderQuestion();
+      }
+    });
+
+    document.getElementById('btn-next-q').addEventListener('click', () => {
+      const exam = state.exams[state.activeSubjectId];
+      if (state.currentQIdx < exam.questions.length - 1) {
+        state.currentQIdx++;
+        renderQuestion();
+      } else {
+        submitCurrentSubject();
+      }
+    });
+
+    function submitCurrentSubject() {
+      clearInterval(state.timerInterval);
+      const exam = state.exams[state.activeSubjectId];
+      let correctCount = 0;
+      exam.questions.forEach((q, i) => {
+        if (exam.answers[i] === q.correctIdx) correctCount++;
+      });
+
+      // Calcul réaliste de la note sur 20
+      const ratio = correctCount / exam.questions.length;
+      exam.score20 = Math.round(ratio * 20 * 100) / 100;
+      exam.completed = true;
+
+      renderHub();
+      showView('hub');
+    }
+
+    // Bouton de démo rapide pour tester immédiatement l'écran de bilan complet
+    document.getElementById('btn-quick-demo').addEventListener('click', () => {
+      SUBJECTS_DB.forEach((subj, idx) => {
+        const exam = state.exams[subj.id];
+        if (!exam.completed) {
+          exam.questions.forEach((q, qi) => {
+            // Crée un profil réaliste contrasté (points forts et points faibles visibles)
+            const shouldSucceed = (idx % 3 !== 0) ? (qi !== 2) : (qi === 0);
+            if (shouldSucceed) {
+              exam.answers[qi] = q.correctIdx;
+            } else {
+              exam.answers[qi] = (q.correctIdx + 1) % q.options.length;
+            }
+          });
+          let correctCount = 0;
+          exam.questions.forEach((q, i) => {
+            if (exam.answers[i] === q.correctIdx) correctCount++;
+          });
+          exam.score20 = Math.round((correctCount / exam.questions.length) * 20 * 100) / 100;
+          exam.completed = true;
+        }
+      });
+      renderHub();
+    });
+
+    // Calcul final et affichage du bilan IA
+    document.getElementById('btn-finish-all').addEventListener('click', () => {
+      document.getElementById('loader-title').textContent = 'Correction et diagnostic IA...';
+      document.getElementById('loader-desc').textContent = 'Calcul de ta moyenne pondérée BEPC et analyse de tes compétences par chapitre.';
+      showView('loading');
+
+      setTimeout(() => {
+        computeAndShowResults();
+      }, 1000);
+    });
+
+    function computeAndShowResults() {
+      let totalWeighted = 0;
+      let totalCoeff = 0;
+      const subjectResults = [];
+      const strengths = [];
+      const weaknesses = [];
+      const studyPlan = [];
+
+      SUBJECTS_DB.forEach(subj => {
+        const exam = state.exams[subj.id];
+        const weighted = exam.score20 * subj.coeff;
+        totalWeighted += weighted;
+        totalCoeff += subj.coeff;
+
+        subjectResults.push({
+          subj,
+          score20: exam.score20,
+          weighted
+        });
+
+        // Analyse granulaire des chapitres réussis / échoués
+        const failedTopics = [];
+        const passedTopics = [];
+
+        exam.questions.forEach((q, i) => {
+          if (exam.answers[i] === q.correctIdx) {
+            passedTopics.push(q.topic);
+          } else {
+            failedTopics.push({ topic: q.topic, remediation: q.remediation });
+          }
+        });
+
+        if (exam.score20 >= 13) {
+          strengths.push({
+            title: `${subj.name} (${exam.score20.toFixed(1)}/20)`,
+            desc: `Solide maîtrise sur : ${passedTopics.join(', ')}. Cette matière consolide ton total avec ${weighted.toFixed(1)} points.`
+          });
+        } else if (exam.score20 < 10) {
+          weaknesses.push({
+            title: `${subj.name} (${exam.score20.toFixed(1)}/20 — Coeff. ${subj.coeff})`,
+            desc: `Des lacunes détectées sur : ${failedTopics.map(f => f.topic).join(', ')}. Tu perds ici ${((10 - exam.score20) * subj.coeff).toFixed(1)} points par rapport à la moyenne requise.`
+          });
+        }
+
+        // Plan d'action priorisé par impact coefficient et erreurs réelles
+        failedTopics.forEach(f => {
+          studyPlan.push({
+            priority: subj.coeff * (20 - exam.score20),
+            subject: subj.name,
+            coeff: subj.coeff,
+            topic: f.topic,
+            reason: subj.whyImportant,
+            remediation: f.remediation
+          });
+        });
+      });
+
+      const avg = totalWeighted / totalCoeff;
+      const maxPoints = totalCoeff * 20;
+      const passThreshold = totalCoeff * 10;
+
+      // Animation aiguille de la jauge (-90deg = 0/20, +90deg = 20/20)
+      const angle = -90 + (avg / 20) * 180;
+      document.getElementById('result-needle').setAttribute('transform', `rotate(${angle.toFixed(1)} 110 110)`);
+
+      document.getElementById('res-avg').textContent = avg.toFixed(2);
+      document.getElementById('res-points').textContent = `Total pondéré : ${totalWeighted.toFixed(1)} / ${maxPoints} points (Seuil : ${passThreshold} pts)`;
+
+      const banner = document.getElementById('res-verdict-banner');
+      const sub = document.getElementById('res-verdict-sub');
+
+      if (avg >= 10) {
+        let mention = 'Passable';
+        if (avg >= 16) mention = 'Très Bien';
+        else if (avg >= 14) mention = 'Bien';
+        else if (avg >= 12) mention = 'Assez Bien';
+
+        banner.className = 'verdict-banner admitted';
+        banner.textContent = `ADMIS AU BEPC — Mention ${mention}`;
+        sub.textContent = `${state.studentName}, si l'examen avait lieu aujourd'hui, tu serais déclaré(e) admis(e) avec ${(totalWeighted - passThreshold).toFixed(1)} points d'avance sur la barre d'admission.`;
+      } else {
+        banner.className = 'verdict-banner failed';
+        banner.textContent = 'AJOURNÉ (NON ADMIS AUJOURD\'HUI)';
+        sub.textContent = `${state.studentName}, si l'examen avait lieu aujourd'hui, il te manquerait ${(passThreshold - totalWeighted).toFixed(1)} points pour atteindre les ${passThreshold} points exigés (10/20).`;
+      }
+
+      // Relevé par matière
+      const gradesCard = document.getElementById('res-grades-card');
+      gradesCard.innerHTML = '';
+      subjectResults.forEach(item => {
+        let cls = 'mid';
+        if (item.score20 >= 12) cls = 'good';
+        else if (item.score20 < 10) cls = 'low';
+
+        const row = document.createElement('div');
+        row.className = 'grade-row';
+        row.innerHTML = `
+          <div class="grade-row-left">
+            <strong>${item.subj.name}</strong>
+            <span>Coeff. ${item.subj.coeff} — ${item.weighted.toFixed(1)} pts / ${item.subj.coeff * 20}</span>
+          </div>
+          <span class="grade-pill ${cls}">${item.score20.toFixed(2)} / 20</span>
+        `;
+        gradesCard.appendChild(row);
+      });
+
+      // Points forts & faibles
+      const swList = document.getElementById('res-sw-list');
+      swList.innerHTML = '';
+
+      if (strengths.length === 0) {
+        swList.innerHTML += `
+          <div class="diag-item strength">
+            <span class="diag-tag">Point d'appui</span>
+            <h4>Base homogène à consolider</h4>
+            <p>Aucune matière ne dépasse encore 13/20, mais tes acquis partiels montrent que quelques révisions ciblées suffiront pour basculer au-dessus de la moyenne.</p>
+          </div>
+        `;
+      } else {
+        strengths.forEach(s => {
+          swList.innerHTML += `
+            <div class="diag-item strength">
+              <span class="diag-tag">Point fort</span>
+              <h4>${s.title}</h4>
+              <p>${s.desc}</p>
+            </div>
+          `;
+        });
+      }
+
+      if (weaknesses.length === 0) {
+        swList.innerHTML += `
+          <div class="diag-item strength">
+            <span class="diag-tag">Équilibre général</span>
+            <h4>Aucune matière sous 10/20</h4>
+            <p>Tu valides toutes les disciplines. Concentre-toi maintenant sur le perfectionnement pour viser une mention supérieure.</p>
+          </div>
+        `;
+      } else {
+        weaknesses.forEach(w => {
+          swList.innerHTML += `
+            <div class="diag-item weakness">
+              <span class="diag-tag">Point faible critique</span>
+              <h4>${w.title}</h4>
+              <p>${w.desc}</p>
+            </div>
+          `;
+        });
+      }
+
+      // Plan de révision "Ce sur quoi travailler et pourquoi"
+      const planList = document.getElementById('res-plan-list');
+      planList.innerHTML = '';
+      studyPlan.sort((a, b) => b.priority - a.priority);
+
+      const topActions = studyPlan.slice(0, 4);
+      if (topActions.length === 0) {
+        planList.innerHTML = `
+          <div class="diag-item plan">
+            <span class="diag-tag">Maintien du niveau</span>
+            <h4>Entraînement aux annales chronométrées</h4>
+            <p>Tu as répondu juste à l'ensemble des exercices générés. Continue avec des sujets complets de rédaction en Français et de démonstration en Mathématiques.</p>
+          </div>
+        `;
+      } else {
+        topActions.forEach((act, idx) => {
+          planList.innerHTML += `
+            <div class="diag-item plan">
+              <span class="diag-tag">Priorité ${idx + 1} — ${act.subject} (Coeff. ${act.coeff})</span>
+              <h4>Travailler : ${act.topic}</h4>
+              <p><strong>Pourquoi :</strong> ${act.reason} De plus, une erreur a été constatée sur ce thème.</p>
+              <p style="margin-top:6px;"><strong>Correction ciblée :</strong> ${act.remediation}</p>
+            </div>
+          `;
+        });
+      }
+
+      showView('results');
+    }
+
+    // Recommencer une simulation
+    document.getElementById('btn-restart').addEventListener('click', () => {
+      showView('home');
+    });
+  </script>
+</body>
+</html>
