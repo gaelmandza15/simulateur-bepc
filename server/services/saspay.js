@@ -18,6 +18,7 @@ async function saspay(path, { method = 'GET', body } = {}) {
         'Content-Type': 'application/json',
       },
       body: body ? JSON.stringify(body) : undefined,
+      signal: AbortSignal.timeout(8000),
     });
   } catch {
     throw new Error('Impossible de joindre SasPay.');

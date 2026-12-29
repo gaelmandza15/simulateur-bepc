@@ -182,13 +182,16 @@ export async function resolveSaspaySession(sessionId) {
 // Tente de résoudre les paiements en attente d'un utilisateur (retour depuis
 // SasPay perdu, onglet fermé, etc.). Retourne le statut de synchro.
 export async function syncPendingPayments(supabase, userId) {
+  // On ne revérifie que les paiements récents (24 h) pour garder /status rapide.
+  const since = new Date(Date.now() - DAY_MS).toISOString();
   const { data: pending, error } = await supabase
     .from('payments')
     .select('*')
     .eq('user_id', userId)
     .eq('status', 'pending')
+    .gte('created_at', since)
     .order('created_at', { ascending: false })
-    .limit(5);
+    .limit(3);
   if (error) throw error;
 
   let activated = 0;
