@@ -16,9 +16,9 @@ export const PLANS = {
     subjectWindowDays: 7,   // …par semaine
     features: [
       '1 simulation complète par mois (ou 1 matière par semaine)',
-      'Note sur 20 et verdict d’admission',
-      'Relevé de notes par matière',
-      'Aperçu restreint : 1 point faible, sans correction détaillée',
+      'Note sur 20 et relevé de notes par matière',
+      '1 point faible affiché',
+      'Verdict d’admission verrouillé (débloqué en s’abonnant)',
     ],
   },
   essentiel: {
@@ -36,6 +36,7 @@ export const PLANS = {
     features: [
       '4 simulations complètes par mois + 5 épreuves isolées',
       'Tout le contenu de l’offre Découverte',
+      'Verdict d’admission (Admis / Ajourné) débloqué',
       'Bilan complet des points forts / points faibles',
       'Corrections détaillées des exercices échoués',
       'Recommandations des chapitres à revoir',

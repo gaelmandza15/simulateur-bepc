@@ -223,7 +223,7 @@ export function gateResult(result, plan) {
     return g;
   }
 
-  // Découverte : aperçu restreint.
+  // Découverte : note + relevé visibles, mais verdict, plan et corrections verrouillés.
   const analysis = result.analysis || {};
   g.analysis = {
     ...analysis,
@@ -231,6 +231,6 @@ export function gateResult(result, plan) {
     plan: [],
   };
   g.corrections = [];
-  g.locked = { corrections: true, plan: true, curve: true };
+  g.locked = { verdict: true, corrections: true, plan: true, curve: true };
   return g;
 }

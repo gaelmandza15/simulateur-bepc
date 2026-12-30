@@ -17,7 +17,18 @@ window.Results = (() => {
     const banner = document.getElementById('res-verdict-banner');
     const sub = document.getElementById('res-verdict-sub');
 
-    if (result.type === 'subject') {
+    // Offre Découverte : le verdict d'admission est verrouillé (s'abonner pour le voir).
+    if (result.locked?.verdict) {
+      banner.className = 'verdict-banner locked';
+      banner.textContent = '🔒 Verdict verrouillé';
+      sub.textContent = 'Passe à une formule payante pour découvrir si tu es admis(e) ou ajourné(e) au BEPC.';
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-primary btn-block';
+      btn.style.marginTop = '12px';
+      btn.textContent = 'Débloquer mon verdict';
+      btn.addEventListener('click', () => App.goBilling());
+      sub.insertAdjacentElement('afterend', btn);
+    } else if (result.type === 'subject') {
       const subject = result.subjects[0];
       const ok = subject.score20 >= (result.passMark ?? 10);
       banner.className = `verdict-banner ${ok ? 'admitted' : 'failed'}`;

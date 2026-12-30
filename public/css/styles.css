@@ -669,6 +669,7 @@ h1, h2, h3 { font-family: 'Montserrat', sans-serif; color: var(--navy); }
 }
 .verdict-banner.admitted { background: var(--success-bg); color: var(--success); border: 1px solid rgba(16, 138, 85, 0.25); }
 .verdict-banner.failed { background: var(--danger-bg); color: var(--danger); border: 1px solid rgba(209, 52, 56, 0.25); }
+.verdict-banner.locked { background: #EEF2F7; color: var(--navy); border: 1px dashed var(--border); }
 .verdict-sub { font-size: 0.82rem; color: var(--text-muted); line-height: 1.45; }
 
 .grade-row {
