@@ -19,12 +19,12 @@ window.Results = (() => {
 
     if (result.type === 'subject') {
       const subject = result.subjects[0];
-      const ok = result.verdict === 'admitted';
+      const ok = subject.score20 >= (result.passMark ?? 10);
       banner.className = `verdict-banner ${ok ? 'admitted' : 'failed'}`;
-      banner.textContent = `Entraînement — ${subject.name}`;
+      banner.textContent = ok ? `MATIÈRE VALIDÉE — ${subject.name}` : `MATIÈRE À REVOIR — ${subject.name}`;
       sub.textContent = ok
-        ? `${firstName}, tu maîtrises ${subject.name} avec ${subject.score20.toFixed(2)}/20. Continue sur cette lancée !`
-        : `${firstName}, tu as obtenu ${subject.score20.toFixed(2)}/20 en ${subject.name}. Concentre tes révisions sur cette matière (coefficient ${subject.coeff}).`;
+        ? `${firstName}, tu valides ${subject.name} avec ${subject.score20.toFixed(2)}/20 (seuil ${result.passMark ?? 10}/20). Continue sur cette lancée !`
+        : `${firstName}, tu as obtenu ${subject.score20.toFixed(2)}/20 en ${subject.name} (coefficient ${subject.coeff}). Retravaille cette matière pour dépasser ${result.passMark ?? 10}/20.`;
     } else if (result.verdict === 'admitted') {
       banner.className = 'verdict-banner admitted';
       banner.textContent = `ADMIS AU BEPC — Mention ${result.mention || 'Passable'}`;
@@ -111,10 +111,10 @@ window.Results = (() => {
   function upsell(text) {
     return `
       <div class="diag-item upsell">
-        <span class="diag-tag">Offre supérieure</span>
-        <h4>Débloque cette analyse</h4>
+        <span class="diag-tag">Bonus · formules payantes</span>
+        <h4>Va plus loin</h4>
         <p>${text}</p>
-        <button class="btn btn-primary btn-block" id="btn-upsell">Voir les formules</button>
+        <button class="btn btn-outline btn-block" id="btn-upsell">Voir les formules</button>
       </div>`;
   }
 
@@ -129,7 +129,7 @@ window.Results = (() => {
     const analysis = result.analysis || {};
 
     if (result.locked?.plan) {
-      planList.innerHTML = upsell('Le plan de révision personnalisé et priorisé par coefficient est réservé aux formules payantes.');
+      planList.innerHTML = upsell('Ton verdict et tes notes sont déjà affichés plus haut. Les formules payantes ajoutent le plan de révision personnalisé, priorisé par coefficient.');
       bindUpsell(planList);
       return;
     }
@@ -162,7 +162,7 @@ window.Results = (() => {
     list.innerHTML = '';
 
     if (result.locked?.corrections) {
-      list.innerHTML = upsell('Les corrections détaillées de chaque exercice échoué sont réservées aux formules payantes.');
+      list.innerHTML = upsell('Les formules payantes ajoutent la correction détaillée de chaque exercice échoué.');
       bindUpsell(list);
       return;
     }

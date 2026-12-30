@@ -276,6 +276,17 @@ window.App = (() => {
     try {
       const detail = await API.get(`/simulations/${simId}`);
       renderHub(detail.exams);
+
+      // Simulation complète terminée : on affiche directement le résultat
+      // (le verdict d'admission apparaît sans étape supplémentaire).
+      const type = detail.simulation?.type || state.simulation?.type;
+      const allDone =
+        detail.exams.length > 0 && detail.exams.every((e) => e.status === 'completed');
+      if (type === 'full' && allDone) {
+        finishAll();
+        return;
+      }
+
       showView('hub');
     } catch (err) {
       handleApiError(err);
